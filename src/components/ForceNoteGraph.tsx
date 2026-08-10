@@ -30,16 +30,20 @@ type SimLink = {
 
 const width = 340;
 const height = 310;
-const padding = 24;
+const padding = 32;
+const centerX = width / 2;
+const centerY = height / 2;
 
 function initialNodes(graph: NoteGraph): SimNode[] {
 	return graph.nodes.map((node, index) => {
-		const angle = (index / Math.max(graph.nodes.length, 1)) * Math.PI * 2;
-		const radius = node.active ? 0 : 72 + (index % 3) * 16;
+		const angle = index * 2.399963229728653;
+		const radius = node.active ? 0 : 38 + Math.sqrt(index + 1) * 11;
 		return {
 			...node,
-			x: width / 2 + Math.cos(angle) * radius,
-			y: height / 2 + Math.sin(angle) * radius,
+			x: centerX + Math.cos(angle) * radius,
+			y: centerY + Math.sin(angle) * radius * 0.82,
+			fx: node.active ? centerX : null,
+			fy: node.active ? centerY : null,
 		};
 	});
 }
@@ -83,21 +87,41 @@ export default function ForceNoteGraph({ graph }: Props) {
 				'link',
 				forceLink<SimNode, SimLink>(nextLinks)
 					.id((node) => node.id)
-					.distance(88)
-					.strength(0.42),
+					.distance((link) => {
+						const source = typeof link.source === 'string' ? undefined : link.source;
+						const target = typeof link.target === 'string' ? undefined : link.target;
+						return source?.active || target?.active ? 48 : 64;
+					})
+					.strength(0.58),
 			)
-			.force('charge', forceManyBody().strength(-310).distanceMax(230))
-			.force('collide', forceCollide<SimNode>().radius((node) => (node.active ? 34 : 27)).strength(0.9))
-			.force('center', forceCenter(width / 2, height / 2))
-			.force('x', forceX<SimNode>(width / 2).strength(0.035))
-			.force('y', forceY<SimNode>(height / 2).strength(0.045))
-			.alpha(1)
-			.alphaDecay(0.025)
-			.velocityDecay(0.34)
+			.force('charge', forceManyBody<SimNode>().strength((node) => (node.active ? -90 : -58)).distanceMax(120))
+			.force('collide', forceCollide<SimNode>().radius((node) => (node.active ? 17 : node.kind === 'tag' ? 11 : 13)).strength(0.78))
+			.force('center', forceCenter(centerX, centerY).strength(0.18))
+			.force('x', forceX<SimNode>(centerX).strength((node) => (node.active ? 0.5 : 0.12)))
+			.force('y', forceY<SimNode>(centerY).strength((node) => (node.active ? 0.5 : 0.14)))
+			.alpha(0.95)
+			.alphaDecay(0.04)
+			.velocityDecay(0.48)
 			.on('tick', () => {
 				for (const node of nextNodes) {
-					node.x = Math.min(Math.max(node.x ?? width / 2, padding), width - padding);
-					node.y = Math.min(Math.max(node.y ?? height / 2, padding), height - padding);
+					node.x ??= centerX;
+					node.y ??= centerY;
+
+					if (node.x < padding) {
+						node.x += (padding - node.x) * 0.35;
+						node.vx = Math.abs(node.vx ?? 0) * 0.25;
+					} else if (node.x > width - padding) {
+						node.x -= (node.x - (width - padding)) * 0.35;
+						node.vx = -Math.abs(node.vx ?? 0) * 0.25;
+					}
+
+					if (node.y < padding) {
+						node.y += (padding - node.y) * 0.35;
+						node.vy = Math.abs(node.vy ?? 0) * 0.25;
+					} else if (node.y > height - padding) {
+						node.y -= (node.y - (height - padding)) * 0.35;
+						node.vy = -Math.abs(node.vy ?? 0) * 0.25;
+					}
 				}
 				setNodes(nextNodes.map((node) => ({ ...node })));
 			});
@@ -146,8 +170,8 @@ export default function ForceNoteGraph({ graph }: Props) {
 		if (!drag || drag.id !== id) return;
 		const node = simNodesRef.current.find((item) => item.id === id);
 		if (node) {
-			node.fx = null;
-			node.fy = null;
+			node.fx = node.active ? centerX : null;
+			node.fy = node.active ? centerY : null;
 		}
 		suppressClickRef.current = drag.moved;
 		dragRef.current = null;

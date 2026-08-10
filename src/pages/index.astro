@@ -50,6 +50,7 @@ const contactLinks = [
 							style={`--size:${Math.min(54 + tag.count * 6, 100)}px; --x:${8 + (index * 17) % 84}%; --y:${8 + (index * 31) % 82}%; --drift-x:${((index % 5) - 2) * 10}px; --drift-y:${((index % 7) - 3) * 8}px; --delay:${(index % 8) * 0.25}s; --duration:${10 + (index % 6) * 1.2}s; --hue:${170 + (index * 19) % 90};`}
 							title={`#${tag.name}`}
 							aria-label={`查看 ${tag.name} 标签下的笔记`}
+							data-draggable-tag
 						>
 							<span>#{getShortTagName(tag.name)}</span>
 							<small>{tag.count}</small>
@@ -92,6 +93,66 @@ const contactLinks = [
 				</aside>
 			</section>
 		</main>
+
+		<script>
+			const bubbles = document.querySelectorAll('[data-draggable-tag]');
+
+			bubbles.forEach((bubble) => {
+				let drag = null;
+
+				bubble.addEventListener('pointerdown', (event) => {
+					if (event.button !== 0) return;
+					const rect = bubble.getBoundingClientRect();
+					drag = {
+						pointerId: event.pointerId,
+						startX: event.clientX,
+						startY: event.clientY,
+						offsetX: event.clientX - rect.left,
+						offsetY: event.clientY - rect.top,
+						moved: false,
+					};
+					bubble.setPointerCapture(event.pointerId);
+				});
+
+				bubble.addEventListener('pointermove', (event) => {
+					if (!drag || event.pointerId !== drag.pointerId) return;
+					const distance = Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY);
+					if (distance > 5) {
+						drag.moved = true;
+						bubble.classList.add('is-dragging');
+					}
+					if (!drag.moved) return;
+
+					event.preventDefault();
+					const width = bubble.offsetWidth;
+					const height = bubble.offsetHeight;
+					const centerX = Math.min(Math.max(event.clientX - drag.offsetX + width / 2, width / 2), window.innerWidth - width / 2);
+					const centerY = Math.min(Math.max(event.clientY - drag.offsetY + height / 2, height / 2), window.innerHeight - height / 2);
+					bubble.style.left = `${centerX}px`;
+					bubble.style.top = `${centerY}px`;
+				});
+
+				const finishDrag = (event) => {
+					if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+					if (drag.moved) {
+						bubble.dataset.wasDragged = 'true';
+						window.setTimeout(() => {
+							delete bubble.dataset.wasDragged;
+						}, 0);
+					}
+					bubble.classList.remove('is-dragging');
+					drag = null;
+				};
+
+				bubble.addEventListener('pointerup', finishDrag);
+				bubble.addEventListener('pointercancel', finishDrag);
+				bubble.addEventListener('click', (event) => {
+					if (bubble.dataset.wasDragged) {
+						event.preventDefault();
+					}
+				});
+			});
+		</script>
 	</body>
 </html>
 
@@ -172,6 +233,14 @@ const contactLinks = [
 			box-shadow 180ms ease;
 	}
 
+	.tag-bubble.is-dragging {
+		z-index: 4;
+		box-shadow: 0 24px 48px rgba(16, 32, 30, 0.2);
+		animation: none;
+		transform: translate(-50%, -50%) scale(1.06);
+		transition: none;
+	}
+
 	.tag-bubble:hover {
 		border-color: color-mix(in srgb, var(--primary) 36%, white 64%);
 		box-shadow: 0 18px 34px rgba(16, 32, 30, 0.16);
@@ -206,11 +275,10 @@ const contactLinks = [
 		align-self: center;
 		max-width: 46rem;
 		padding: clamp(1.4rem, 3vw, 2.6rem);
-		border: 1px solid rgba(255, 255, 255, 0.24);
+		border: 1px solid transparent;
 		border-radius: 1rem;
-		background: var(--card-bg-transparent);
-		backdrop-filter: blur(16px) saturate(1.12);
-		box-shadow: 0 18px 54px rgba(18, 41, 36, 0.16);
+		background: transparent;
+		box-shadow: none;
 		text-align: center;
 		animation: welcome-rise 700ms var(--ease-out) both;
 	}
@@ -228,6 +296,8 @@ const contactLinks = [
 		margin: 0;
 		font-size: clamp(3rem, 8vw, 5.8rem);
 		line-height: 0.95;
+		text-shadow: 0 12px 36px rgba(18, 41, 36, 0.2);
+		animation: welcome-breathe 5.5s ease-in-out 0.7s infinite;
 	}
 
 	.lead {
@@ -354,6 +424,19 @@ const contactLinks = [
 		to {
 			opacity: 1;
 			transform: translateY(0);
+		}
+	}
+
+	@keyframes welcome-breathe {
+		0%,
+		100% {
+			transform: translateY(0) scale(1);
+			text-shadow: 0 12px 36px rgba(18, 41, 36, 0.2);
+		}
+
+		45% {
+			transform: translateY(-0.16rem) scale(1.018);
+			text-shadow: 0 18px 44px color-mix(in srgb, var(--primary) 24%, transparent);
 		}
 	}
 
