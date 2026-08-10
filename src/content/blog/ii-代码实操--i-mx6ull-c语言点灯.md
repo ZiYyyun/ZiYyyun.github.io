@@ -1,7 +1,7 @@
 ---
 title: 'i.MX6ULL-C语言点灯'
 description: 'Obsidian note: i.MX6ULL-C语言点灯'
-pubDate: '2026-08-05'
+pubDate: '2026-08-07'
 sourcePath: 'II_代码实操/i.MX6ULL-C语言点灯.md'
 tags: ['NXP']
 ---

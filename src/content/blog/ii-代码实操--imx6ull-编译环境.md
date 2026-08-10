@@ -1,7 +1,7 @@
 ---
 title: 'IMX6ULL-编译环境'
 description: 'Obsidian note: IMX6ULL-编译环境'
-pubDate: '2026-08-05'
+pubDate: '2026-08-07'
 sourcePath: 'II_代码实操/IMX6ULL-编译环境.md'
 tags: ['实操/开发/嵌入式/LINUX/NixOS', 'Linux', 'nixos']
 ---

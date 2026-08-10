@@ -1,7 +1,7 @@
 ---
 title: 'Linux-第一个内核模块'
 description: 'Obsidian note: Linux-第一个内核模块'
-pubDate: '2026-08-05'
+pubDate: '2026-08-07'
 sourcePath: 'II_代码实操/Linux-第一个内核模块.md'
 tags: ['Linux']
 ---
