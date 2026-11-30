@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STM32 中断优先级：NVIC 的四个问题 · ziyun's notes</title>
+<meta name="description" content="抢占优先级、子优先级与优先级分组到底怎么配合？用最直白的方式理解 STM32 的 NVIC 中断嵌套。">
+<meta name="theme-color" content="#faf7f1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191714'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23e2845c' font-family='Georgia,serif'>z</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('ziyun-theme');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">ziyun<span class="dot"></span><small>notes</small></a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../index.html#posts" class="active">文章</a>
+      <a href="../about.html">关于</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" type="button" aria-label="展开菜单" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="article-head">
+      <a class="breadcrumb" href="../index.html">← 返回首页</a>
+      <div class="tag-row">
+        <span class="tag">STM32</span>
+        <span class="tag warm">嵌入式</span>
+      </div>
+      <h1>STM32 中断优先级：NVIC 的四个问题</h1>
+      <p class="standfirst">抢占优先级和子优先级有什么区别？为什么中断里不能加延时？把 NVIC 的优先级分组、响应与挂起，用能听懂的话重新梳理一遍。</p>
+      <div class="post-meta">
+        <time datetime="2026-10-28">2026 年 10 月 28 日</time>
+        <span class="sep"></span>
+        <span>约 9 分钟</span>
+        <span class="sep"></span>
+        <span>STM32F1 / HAL 库</span>
+      </div>
+    </div>
+
+    <div class="article-wrap">
+      <article class="prose">
+        <p>刚开始用 STM32 时，我对中断优先级的理解停留在“数字越小优先级越高”。直到两个中断同时到来，程序的表现完全不符合预期，我才意识到：<strong>优先级不是一组数字，而是一套仲裁规则。</strong></p>
+
+        <h2 id="intro">一、中断为什么会“打架”</h2>
+        <p>外设产生中断请求后，并不是直接跳进中断服务函数，而是先由 NVIC（嵌套向量中断控制器）做仲裁。仲裁要回答两个问题：</p>
+        <ol>
+          <li>同时有多个请求挂起，先执行哪一个？</li>
+          <li>正在执行一个中断时，来了更紧急的请求，能不能打断当前中断？</li>
+        </ol>
+        <p>这两个问题的答案，分别对应优先级的“数值比较”和“抢占能力”。</p>
+
+        <h2 id="priority">二、抢占优先级与子优先级</h2>
+        <p>Cortex-M 的每个中断都有一个 8 位优先级寄存器，但 STM32 通常只实现高 4 位，也就是 0–15 共 16 级。这 4 位会被分成两段：</p>
+        <table>
+          <thead><tr><th>名称</th><th>作用</th><th>比较时机</th></tr></thead>
+          <tbody>
+            <tr><td>抢占优先级</td><td>决定能否打断正在执行的中断</td><td>嵌套时</td></tr>
+            <tr><td>子优先级</td><td>抢占级相同时，决定谁先执行</td><td>同时挂起时</td></tr>
+          </tbody>
+        </table>
+        <p>关键结论：<strong>子优先级只在“同时等待”时有效，它永远不能打断任何正在运行的中断。</strong>两个中断子优先级不同但抢占级相同，先来的那个会一直执行完。</p>
+
+        <h2 id="grouping">三、优先级分组：一次只能选一种切法</h2>
+        <p>4 位怎么分配给抢占和子优先级，由 <code>NVIC_PriorityGroup</code> 决定。HAL 库里常见的分组是：</p>
+        <table>
+          <thead><tr><th>分组</th><th>抢占位</th><th>子优先级位</th><th>抢占级数</th></tr></thead>
+          <tbody>
+            <tr><td>GROUP_0</td><td>0 位</td><td>4 位</td><td>1（不可嵌套）</td></tr>
+            <tr><td>GROUP_1</td><td>1 位</td><td>3 位</td><td>2</td></tr>
+            <tr><td>GROUP_2</td><td>2 位</td><td>2 位</td><td>4</td></tr>
+            <tr><td>GROUP_3</td><td>3 位</td><td>1 位</td><td>8</td></tr>
+            <tr><td>GROUP_4</td><td>4 位</td><td>0 位</td><td>16</td></tr>
+          </tbody>
+        </table>
+        <p>整个工程只应该调用一次 <code>HAL_NVIC_SetPriorityGrouping()</code>，通常放在 <code>HAL_Init()</code> 里。中途改分组，之前所有中断的优先级含义都会变，是非常隐蔽的 bug 来源。</p>
+        <div class="note">
+          <b>实践建议</b>
+          新手直接用 <code>NVIC_PRIORITYGROUP_4</code>，即全部 4 位都给抢占优先级、子优先级恒为 0。绝大多数项目这样最直观：数字小就优先，且可以嵌套。
+        </div>
+
+        <h2 id="nesting">四、嵌套发生的条件</h2>
+        <p>一个中断 B 想打断正在执行的中断 A，必须同时满足：</p>
+        <ul>
+          <li>B 的抢占优先级数值 <strong>严格小于</strong> A；</li>
+          <li>A 没有关闭全局中断，也没有屏蔽 B；</li>
+          <li>B 已被使能，且确实处于挂起状态。</li>
+        </ul>
+        <p>注意是“严格小于”。抢占级相同时，无论子优先级是谁高，都不会嵌套——后来的只能排队。</p>
+        <p>还有两个容易忽略的事实：</p>
+        <ul>
+          <li>中断服务函数执行期间，同抢占级和更低抢占级的中断被自动屏蔽；</li>
+          <li>中断返回时，NVIC 会重新仲裁，选择当前最高优先级的挂起请求。</li>
+        </ul>
+
+        <h2 id="isr">五、中断里到底能做什么</h2>
+        <p>优先级决定了“谁先跑”，但 <strong>“跑多久”同样重要</strong>。中断服务函数的原则是：短、快、不阻塞。</p>
+        <p>不应该在中断里做的事：</p>
+        <ul>
+          <li><code>HAL_Delay()</code> 或任何忙等延时——它依赖 SysTick，而 SysTick 往往优先级更低；</li>
+          <li>打印串口日志、等待 I²C 传输完成；</li>
+          <li>申请大块内存、调用不可重入函数；</li>
+          <li>长时间关中断保护临界区。</li>
+        </ul>
+        <p>我习惯的做法是：中断里只置标志、存数据，复杂处理丢到主循环里轮询，或者用 RTOS 的任务通知。</p>
+
+        <h2 id="code">六、一段可以直接用的配置</h2>
+        <pre><code>/* main.c: HAL_Init() 里保持默认分组，或在初始化处显式设置 */
+HAL_NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
+
+/* 某个按键外部中断：优先级 6，数字越小越紧急 */
+HAL_NVIC_SetPriority(EXTI15_10_IRQn, 6, 0);
+HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+
+/* 串口接收中断：优先级 5，比按键更高 */
+HAL_NVIC_SetPriority(USART1_IRQn, 5, 0);
+HAL_NVIC_EnableIRQ(USART1_IRQn);
+
+/* 中断服务函数：只清标志 + 通知主循环 */
+void EXTI15_10_IRQHandler(void) {
+    HAL_GPIO_EXTI_IRQHandler(KEY_Pin);   /* 清除挂起位 */
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t pin) {
+    if (pin == KEY_Pin) {
+        key_pressed = 1;                 /* 交给主循环处理 */
+    }
+}</code></pre>
+        <p>SysTick 的优先级通常设为最低（15）。它只负责时基，被任何业务中断抢占都无所谓，反而能避免延时卡住其他外设。</p>
+
+        <h2 id="pitfalls">七、几个真实踩过的坑</h2>
+        <ul>
+          <li><strong>在中断里调用 HAL_Delay 卡死</strong>：SysTick 优先级低于当前中断，计数器根本不走。</li>
+          <li><strong>以为子优先级能嵌套</strong>：结果两个同抢占级中断只能排队，时序全乱。</li>
+          <li><strong>忘记使能中断</strong>：只配了优先级，<code>HAL_NVIC_EnableIRQ</code> 漏了，现象是“中断从不触发”。</li>
+          <li><strong>在中断里做了浮点大量运算</strong>：M3/M4 的现场保存开销不小，能放主循环就放主循环。</li>
+          <li><strong>多个中断共享变量没加 volatile</strong>：编译器优化后，主循环永远读不到变化。</li>
+        </ul>
+
+        <hr>
+        <p>把 NVIC 想成一个严格按规则办事的调度员：它只认抢占级，子优先级只是排队时的插队券。理解这一点，中断嵌套就不再神秘。</p>
+      </article>
+
+      <aside class="article-aside">
+        <h4>本文目录</h4>
+        <ul class="toc">
+          <li><a href="#intro">中断为什么会打架</a></li>
+          <li><a href="#priority">抢占与子优先级</a></li>
+          <li><a href="#grouping">优先级分组</a></li>
+          <li><a href="#nesting">嵌套的条件</a></li>
+          <li><a href="#isr">中断里能做什么</a></li>
+          <li><a href="#code">配置代码</a></li>
+          <li><a href="#pitfalls">踩过的坑</a></li>
+        </ul>
+        <div class="aside-card">
+          <p>示例基于 STM32F103 + HAL 库，其他 Cortex-M 型号规则一致。</p>
+          <a class="btn solid" href="../index.html#posts">看更多文章</a>
+        </div>
+      </aside>
+    </div>
+
+    <a class="next-post" href="makefile.html">
+      <div>
+        <span>下一篇</span>
+        <strong>手写一个够用的 Makefile</strong>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">ziyun<span style="color:var(--accent)">.</span>notes</div>
+        <p class="footer-note">一个记录技术、硬件与个人思考的小站。内容随学习进度更新。</p>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html">首页</a>
+        <a href="../about.html">关于</a>
+        <a href="linked-list.html">链表笔记</a>
+        <a href="makefile.html">Makefile</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> ziyun's notes · 保留所有权利</span>
+      <span>用 HTML 与 CSS 手写 · 由 Trae 部署</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/main.js"></script>
+</body>
+</html>
