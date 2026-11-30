@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>关于 · ziyun's notes</title>
-<meta name="description" content="关于 ziyun：电子与嵌入式方向的学习者，这个博客用来存放技术笔记与思考。">
+<meta name="description" content="关于 ziyun：电子与嵌入式方向的学习者，博客内容实时来自 Obsidian 笔记仓库。">
 <meta name="theme-color" content="#faf7f1">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191714'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23e2845c' font-family='Georgia,serif'>z</text></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -18,7 +18,7 @@
   })();
 </script>
 </head>
-<body>
+<body data-page="about">
 <div class="progress" aria-hidden="true"></div>
 
 <header class="site-header">
@@ -26,7 +26,7 @@
     <a class="brand" href="index.html">ziyun<span class="dot"></span><small>notes</small></a>
     <nav class="nav" id="nav" aria-label="主导航">
       <a href="index.html">首页</a>
-      <a href="index.html#posts">文章</a>
+      <a href="notes.html">文章</a>
       <a href="about.html" class="active">关于</a>
     </nav>
     <div class="header-actions">
@@ -61,11 +61,11 @@
         <li><strong>嵌入式开发</strong>——STM32、外设驱动、通信协议与调试经验；</li>
         <li><strong>学习与工具</strong>——构建工具、笔记方法，以及阶段性的复盘。</li>
       </ul>
-      <p>不追热点，也不承诺更新频率。每一篇都尽量做到：结论有依据，代码能跑通，图能看懂。</p>
+      <p>正文并不存放在这个仓库里。<strong>笔记写在 Obsidian 中，带 <code>#blog</code> 标签的笔记会被同步到博客</strong>；页面打开时再按需从笔记仓库读取原文与图片。</p>
 
       <h2 id="how">这个站点</h2>
-      <p>站点是手写的静态页面，没有数据库，没有框架，也不需要服务器常驻。样式用原生 CSS，交互只有几行 JavaScript：深浅色切换、移动端菜单、阅读进度和代码复制。</p>
-      <p>这样做的好处是简单：加载快、可迁移、十年后大概还能打开。对个人博客来说，这比任何功能都重要。</p>
+      <p>站点是手写的静态页面，没有数据库，也不需要服务器常驻。列表来自一份自动生成的索引，文章正文则实时从 <a href="https://github.com/ZiYyyun/ZiYyun-ObsidianUnivrse" target="_blank" rel="noopener">ZiYyun-ObsidianUnivrse</a> 仓库读取并渲染，图片同样直接从仓库加载。</p>
+      <p>这样做的好处是：写作和发布是分离的。更新笔记只需要推送 Obsidian 仓库，博客页面不需要重新生成文章 HTML；样式与内容各管各的。</p>
 
       <h2 id="contact">联系我</h2>
       <p>如果你发现文中有错误，或者想讨论某个问题，欢迎通过邮件交流。我通常会在一周内回复。</p>
@@ -73,7 +73,7 @@
 
       <div class="article-foot">
         <span>最后更新：2026 年 11 月</span>
-        <a class="btn" href="index.html#posts">去读文章 →</a>
+        <a class="btn" href="notes.html">去读笔记 →</a>
       </div>
     </div>
 
@@ -90,16 +90,16 @@
           <li><span>方向</span><b>嵌入式 · 物联网</b></li>
           <li><span>常用语言</span><b>C / C++ / 一点 JS</b></li>
           <li><span>开发板</span><b>STM32F103</b></li>
-          <li><span>编辑器</span><b>VS Code</b></li>
-          <li><span>正在学</span><b>RTOS 与通信协议</b></li>
-          <li><span>站点</span><b>静态手写</b></li>
+          <li><span>笔记工具</span><b>Obsidian</b></li>
+          <li><span>内容来源</span><b>笔记仓库</b></li>
+          <li><span>站点</span><b>静态页面 + 动态读取</b></li>
         </ul>
       </div>
 
       <div class="about-card">
         <h4>本站内容</h4>
-        <p>4 篇笔记 · 2 个主题<br>数据结构 / 嵌入式 / 工具</p>
-        <a class="btn solid" href="index.html#posts" style="margin-top:14px;width:100%;justify-content:center;">浏览全部文章</a>
+        <p><b data-note-count>—</b> 篇已发布笔记 · <b data-tag-count>—</b> 个标签<br>数据结构 / 嵌入式 / 工具</p>
+        <a class="btn solid" href="notes.html" style="margin-top:14px;width:100%;justify-content:center;">浏览全部笔记</a>
       </div>
     </aside>
   </div>
@@ -110,22 +110,24 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand">ziyun<span style="color:var(--accent)">.</span>notes</div>
-        <p class="footer-note">一个记录技术、硬件与个人思考的小站。内容随学习进度更新。</p>
+        <p class="footer-note">一个记录技术、硬件与个人思考的小站。正文实时来自 Obsidian 笔记仓库。</p>
       </div>
       <div class="footer-links">
         <a href="index.html">首页</a>
+        <a href="notes.html">全部笔记</a>
         <a href="about.html">关于</a>
-        <a href="posts/linked-list.html">链表笔记</a>
-        <a href="posts/stm32-nvic.html">STM32 中断</a>
+        <a href="https://github.com/ZiYyyun/ZiYyun-ObsidianUnivrse" target="_blank" rel="noopener">笔记仓库</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> ziyun's notes · 保留所有权利</span>
-      <span>用 HTML 与 CSS 手写 · 由 Trae 部署</span>
+      <span>页面与内容分离 · 笔记在仓库里持续生长</span>
     </div>
   </div>
 </footer>
 
+<script src="assets/vendor/marked.min.js"></script>
 <script src="assets/main.js"></script>
+<script src="assets/notes.js"></script>
 </body>
 </html>

@@ -1,0 +1,191 @@
+{
+  "generatedAt": "2026-11-30T15:34:45.661Z",
+  "repo": {
+    "owner": "ZiYyyun",
+    "name": "ZiYyun-ObsidianUnivrse",
+    "branch": "main"
+  },
+  "count": 13,
+  "notes": [
+    {
+      "path": "II_代码实操/IMX6ULL-编译环境.md",
+      "slug": "ii-代码实操--imx6ull-编译环境",
+      "title": "IMX6ULL-编译环境",
+      "description": "本文为ARMv7架构，故使用 armv7l-unknown-linux-gnueabihf- 工具(PS:其他架构可在 创建",
+      "date": "2026-11-06",
+      "tags": [
+        "实操/开发/嵌入式/LINUX/NixOS",
+        "Linux",
+        "nixos"
+      ],
+      "readingMinutes": 1
+    },
+    {
+      "path": "五、项目仓库/自行车码表/LVGL-地图实现.md",
+      "slug": "五-项目仓库--自行车码表--lvgl-地图实现",
+      "title": "LVGL-地图实现",
+      "description": "本节核心 世界坐标(World Coordinate) ⭐⭐⭐⭐⭐ 九宫格(Tile Cache) ⭐⭐⭐⭐⭐ 拖动为什么不用移动图片？ ⭐⭐⭐⭐⭐ 缩放为什么不用重新计算全部？ ⭐⭐⭐⭐⭐ 基本概念 当我们打开地图软件…",
+      "date": "2026-09-12",
+      "tags": [
+        "LVGL",
+        "实操/开发/嵌入式/STM32/项目/自行车码表"
+      ],
+      "readingMinutes": 2
+    },
+    {
+      "path": "II_代码实操/i.MX6ULL-C语言点灯.md",
+      "slug": "ii-代码实操--i-mx6ull-c语言点灯",
+      "title": "i.MX6ULL-C语言点灯",
+      "description": "点灯流程 寄存器配置 时钟 点灯需要首先使能时钟，用到的寄存器有 CCM CCGR0 到 CCM CCGR6 ，在手册中我们可以看到地址： (NXP-IMX6ULLRM, p.700) Address: 20C 4000…",
+      "date": "2026-08-05",
+      "tags": [
+        "NXP"
+      ],
+      "readingMinutes": 1
+    },
+    {
+      "path": "II_代码实操/Linux-第一个内核模块.md",
+      "slug": "ii-代码实操--linux-第一个内核模块",
+      "title": "Linux-第一个内核模块",
+      "description": "makefile文件",
+      "date": "2026-08-05",
+      "tags": [
+        "Linux"
+      ],
+      "readingMinutes": 1
+    },
+    {
+      "path": "I_知识节点/Linux-内核模块.md",
+      "slug": "i-知识节点--linux-内核模块",
+      "title": "Linux-内核模块",
+      "description": "内核模块 是一种可以在 Linux 内核运行时动态加载和卸载的代码片段（通常是设备驱动、文件系统、网络协议等）。 如果没有模块，所有功能必须静态编译进内核，导致内核体积庞大、启动慢、灵活性差。模块机制让内核保持精简，按需…",
+      "date": "2026-08-05",
+      "tags": [
+        "Linux"
+      ],
+      "readingMinutes": 1
+    },
+    {
+      "path": "II_代码实操/IC-ATGM336H-六合一卫星定位.md",
+      "slug": "ii-代码实操--ic-atgm336h-六合一卫星定位",
+      "title": "IC-ATGM336H-六合一卫星定位",
+      "description": "全局宏定义&变量声明 回调函数 void Inf ATGM336H Callback(uint16 t size) 发送函数 static void Inf ATGM336H Send(uint8 t cmd, uint…",
+      "date": "2026-07-31",
+      "tags": [
+        "IC"
+      ],
+      "readingMinutes": 1
+    },
+    {
+      "path": "II_代码实操/IC-Ebyte-E220x-LORA收发功能.md",
+      "slug": "ii-代码实操--ic-ebyte-e220x-lora收发功能",
+      "title": "IC-Ebyte-E220x-LORA收发功能",
+      "description": "下面三个方法来源于 Int LoRa.c 文件，看起来很简单，这是在移植了亿佰特的驱动后实现的。 驱动移植参考：IC-Ebytee -E220x驱动移植 初始化 void Int LoRa Init(void) 初始化 …",
+      "date": "2026-07-31",
+      "tags": [
+        "实操/开发/嵌入式/STM32/项目/牛马定位器",
+        "理论/嵌入式/STM32",
+        "IC"
+      ],
+      "readingMinutes": 1
+    },
+    {
+      "path": "II_代码实操/IC-QS100-NBIoT.md",
+      "slug": "ii-代码实操--ic-qs100-nbiot",
+      "title": "IC-QS100-NBIoT",
+      "description": "初始化 void Int QS100 Init(void); 配置 QS100 NB-IoT 模块，唤醒并启动 UART 空闲中断接收。 唤醒模块，脱离低功耗模式 启动 UART3 空闲中断接收，等待第一次数据 上电后模…",
+      "date": "2026-07-31",
+      "tags": [
+        "实操/开发/嵌入式/STM32/项目/牛马定位器",
+        "IC"
+      ],
+      "readingMinutes": 4
+    },
+    {
+      "path": "II_代码实操/基于Modbus_HEX指令的ADAM-4150的串口控制.md",
+      "slug": "ii-代码实操--基于modbus-hex指令的adam-4150的串口控制",
+      "title": "基于Modbus_HEX指令的ADAM-4150的串口控制",
+      "description": "十六进制指令格式 我们使用Modbus RTU协议，通过串口发送指令来控制设备。指令格式一般如下： DO指令 地址 功能码 寄存器地址high 寄存器地址low 数据high 数据low CRC16high CRC16l…",
+      "date": "2026-07-30",
+      "tags": [
+        "Python"
+      ],
+      "readingMinutes": 2
+    },
+    {
+      "path": "II_代码实操/寄存器操作技巧--位运算.md",
+      "slug": "ii-代码实操--寄存器操作技巧-位运算",
+      "title": "寄存器操作技巧--位运算",
+      "description": "CC2530寄存器 对寄存器的某些位清零且不影响其他位 寄存器P1TM的当前值是0x6c，现需要将该寄存器的第 1 位、第 3 位和第 5 位设置为 0 ，同时不能影响该寄存器其他位的值，那么，在C语言中应该怎么编写代码…",
+      "date": "2026-07-30",
+      "tags": [
+        "理论/开发/嵌入式/8051"
+      ],
+      "readingMinutes": 2
+    },
+    {
+      "path": "II_代码实操/IC-ES8311.md",
+      "slug": "ii-代码实操--ic-es8311",
+      "title": "IC-ES8311",
+      "description": "对于esp32来讲，我们驱动ES8311需要使用espressif/esp codec dev组件来实现 📦 一、 核心组件依赖（ 必须添加 ） 组件 ： espressif/esp codec dev (版本 1.5…",
+      "date": "2026-07-30",
+      "tags": [
+        "IC",
+        "esp32"
+      ],
+      "readingMinutes": 2
+    },
+    {
+      "path": "II_代码实操/IMX6ULL-汇编LED实验.md",
+      "slug": "ii-代码实操--imx6ull-汇编led实验",
+      "title": "IMX6ULL-汇编LED实验",
+      "description": "STM32 GPIO回顾 在学习 I.MX6U的 GPIO 之前，我们先来回顾一下 STM32 的 GPIO 初始化 可以看出上述代码进行的操作有： - 使能指定GPIO的时钟 - 初始化GPIO - 配置IO复用 - …",
+      "date": "2026-07-30",
+      "tags": [
+        "实操/开发/嵌入式/LINUX"
+      ],
+      "readingMinutes": 1
+    },
+    {
+      "path": "II_代码实操/PID计算实现.md",
+      "slug": "ii-代码实操--pid计算实现",
+      "title": "PID计算实现",
+      "description": "PID的主要输入参数就是 current speed 和 target speed ，因为我们要将电机加速到目标速度，然而电机的加速需要 pulse(频率) 来控制，PID公式就是用来输出这个的 有关PID公式，参考Ma…",
+      "date": "2026-07-30",
+      "tags": [
+        "实操/开发"
+      ],
+      "readingMinutes": 1
+    }
+  ],
+  "assets": {
+    "exti-picture.png": "III_资源仓库/参考手册/EXTI-Picture.png",
+    "pasted image 20260706210029.png": "Pasted image 20260706210029.png",
+    "pasted image 20260713143409.png": "Pasted image 20260713143409.png",
+    "pasted image 20260717194952.png": "Pasted image 20260717194952.png",
+    "pasted image 20261027143303.png": "Pasted image 20261027143303.png",
+    "pasted image 20261103105633.png": "Pasted image 20261103105633.png",
+    "16296a6acb1fee0cf7fc414afcc3d19b~tplv-be4g95zd3a-image.jpeg": "附件/16296a6acb1fee0cf7fc414afcc3d19b~tplv-be4g95zd3a-image.jpeg",
+    "1wire_1.jpg": "附件/1wire_1.jpg",
+    "eeprom部分原理图.png": "附件/EEPROM部分原理图.png",
+    "exti1.png": "附件/EXTI1.png",
+    "exti2.png": "附件/EXTI2.png",
+    "exti3.png": "附件/EXTI3.png",
+    "exti4.png": "附件/EXTI4.png",
+    "iic.png": "附件/IIC.png",
+    "iic函数封装.png": "附件/IIC函数封装.png",
+    "iic发送确认信号.png": "附件/IIC发送确认信号.png",
+    "m24c02_写入.png": "附件/M24C02_写入.png",
+    "m24c02_读.png": "附件/M24C02_读.png",
+    "stm32-led123.png": "附件/STM32-LED123.png",
+    "stm32-rtc-1779086900022.webp": "附件/STM32-RTC-1779086900022.webp",
+    "stm32-备份域-1779010216563.webp": "附件/STM32-备份域-1779010216563.webp",
+    "systick_ctrl.png": "附件/SysTick_CTRL.png",
+    "systick_load.png": "附件/SysTick_LOAD.png",
+    "systick_val.png": "附件/SysTick_VAL.png",
+    "串口.png": "附件/串口.png",
+    "串口数据流.png": "附件/串口数据流.png",
+    "屏幕截图 2026-04-22 092301.png": "附件/屏幕截图 2026-04-22 092301.png",
+    "波特率公式.png": "附件/波特率公式.png"
+  }
+}

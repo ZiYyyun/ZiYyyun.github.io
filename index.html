@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ziyun's notes · 代码、硬件与思考</title>
-<meta name="description" content="ziyun 的技术笔记：数据结构、嵌入式开发、Linux 工具链与日常思考。">
+<meta name="description" content="ziyun 的技术笔记：数据结构、嵌入式开发、Linux 工具链与日常思考。内容实时来自 Obsidian 笔记仓库。">
 <meta name="theme-color" content="#faf7f1">
 <meta property="og:title" content="ziyun's notes · 代码、硬件与思考">
-<meta property="og:description" content="记录代码、硬件与思考的技术笔记。">
+<meta property="og:description" content="记录代码、硬件与思考的技术笔记，内容实时来自 Obsidian 笔记仓库。">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191714'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23e2845c' font-family='Georgia,serif'>z</text></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -21,7 +21,7 @@
   })();
 </script>
 </head>
-<body>
+<body data-page="home">
 <div class="progress" aria-hidden="true"></div>
 
 <header class="site-header">
@@ -29,7 +29,7 @@
     <a class="brand" href="index.html">ziyun<span class="dot"></span><small>notes</small></a>
     <nav class="nav" id="nav" aria-label="主导航">
       <a href="index.html" class="active">首页</a>
-      <a href="#posts">文章</a>
+      <a href="notes.html">文章</a>
       <a href="about.html">关于</a>
     </nav>
     <div class="header-actions">
@@ -48,13 +48,13 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="reveal">
-        <span class="eyebrow">Personal notes · since 2024</span>
+        <span class="eyebrow">Live from Obsidian · since 2024</span>
         <h1>记录代码、硬件<br>与<em>思考</em>的角落。</h1>
-        <p class="lede">这里是我写给自己的技术备忘：从链表指针到 STM32 中断，从 Makefile 到日常踩过的坑。慢一点写，想清楚再下笔。</p>
+        <p class="lede">这里是我写给自己的技术备忘：从链表指针到 STM32 中断，从 Makefile 到日常踩过的坑。笔记写在 Obsidian 里，博客直接从仓库读取。</p>
         <div class="hero-meta">
           <span><i></i>嵌入式与物联网方向</span>
-          <span><i></i>4 篇文章</span>
-          <span><i></i>持续更新中</span>
+          <span><i></i><b data-note-count>—</b> 篇笔记</span>
+          <span><i></i><b data-tag-count>—</b> 个标签</span>
         </div>
       </div>
       <aside class="now-card reveal">
@@ -69,7 +69,7 @@
         <ul>
           <li><b>01</b><span>整理数据结构课程的学习笔记与代码</span></li>
           <li><b>02</b><span>给一块开发板写驱动，调 I²C 时序</span></li>
-          <li><b>03</b><span>把零散的知识点搬进这个博客</span></li>
+          <li><b>03</b><span>把 Obsidian 里的知识节点搬到这里</span></li>
         </ul>
       </aside>
     </div>
@@ -77,90 +77,33 @@
 
   <section class="section wrap" id="featured">
     <div class="section-head reveal">
-      <h2><span>01</span>精选文章</h2>
-      <a class="more" href="#posts">全部文章 →</a>
+      <h2><span>01</span>最新一篇</h2>
+      <a class="more" href="notes.html">全部笔记 →</a>
     </div>
 
-    <article class="featured reveal">
+    <article class="featured reveal" id="home-featured">
       <div class="featured-body">
-        <div class="tag-row">
-          <span class="tag">数据结构</span>
-          <span class="tag warm">C 语言</span>
-        </div>
-        <h3><a href="posts/linked-list.html">从零理解链表：指针、边界与那些踩过的坑</a></h3>
-        <p>链表不难，难的是每次插入和删除都在考验你对指针与边界的理解。这篇笔记把单链表、双向链表的初始化、插入、删除重新画了一遍，并整理了最容易出错的几个地方。</p>
-        <div class="post-meta">
-          <time datetime="2026-11-16">2026 年 11 月 16 日</time>
-          <span class="sep"></span>
-          <span>约 12 分钟</span>
-          <span class="sep"></span>
-          <span>2,800 字</span>
-        </div>
+        <div class="skeleton-line w40"></div>
+        <div class="skeleton-line w90 tall"></div>
+        <div class="skeleton-line w70 tall"></div>
+        <div class="skeleton-line w50"></div>
       </div>
       <div class="featured-visual" aria-hidden="true">
         <div class="ring"></div>
         <div class="ring r2"></div>
-        <div class="glyph">&amp;</div>
-        <span class="caption">node → next</span>
+        <div class="glyph">#</div>
+        <span class="caption">obsidian → web</span>
       </div>
     </article>
   </section>
 
   <section class="section wrap" id="posts">
     <div class="section-head reveal">
-      <h2><span>02</span>最新文章</h2>
-      <span class="more">按时间倒序</span>
+      <h2><span>02</span>最近的笔记</h2>
+      <span class="more">按笔记更新时间倒序</span>
     </div>
 
-    <div class="post-grid">
-      <article class="post-card reveal">
-        <span class="index-num">/ 04</span>
-        <div class="tag-row"><span class="tag">STM32</span></div>
-        <h3><a href="posts/stm32-nvic.html">STM32 中断优先级：NVIC 的四个问题</a></h3>
-        <p>抢占优先级和子优先级有什么区别？为什么中断里不能加延时？把 NVIC 的优先级分组、响应与挂起，用人话重新梳理一遍。</p>
-        <div class="post-meta">
-          <time datetime="2026-10-28">2026-10-28</time>
-          <span class="sep"></span>
-          <span>约 9 分钟</span>
-        </div>
-      </article>
-
-      <article class="post-card reveal">
-        <span class="index-num">/ 03</span>
-        <div class="tag-row"><span class="tag">Linux</span><span class="tag warm">工具链</span></div>
-        <h3><a href="posts/makefile.html">手写一个够用的 Makefile</a></h3>
-        <p>从一条 gcc 命令出发，写出带变量、自动依赖和增量编译的 Makefile，最后加上 clean 与 debug 目标。</p>
-        <div class="post-meta">
-          <time datetime="2026-10-09">2026-10-09</time>
-          <span class="sep"></span>
-          <span>约 7 分钟</span>
-        </div>
-      </article>
-
-      <article class="post-card reveal">
-        <span class="index-num">/ 02</span>
-        <div class="tag-row"><span class="tag">随笔</span></div>
-        <h3><a href="posts/roadmap-2026.html">2026 年的学习路线与工具清单</a></h3>
-        <p>把今年想学的东西列成一张表：RTOS、通信协议、前端基础，以及那些真正帮我节省时间的工具。</p>
-        <div class="post-meta">
-          <time datetime="2026-09-21">2026-09-21</time>
-          <span class="sep"></span>
-          <span>约 5 分钟</span>
-        </div>
-      </article>
-
-      <article class="post-card reveal">
-        <span class="index-num">/ 01</span>
-        <div class="tag-row"><span class="tag">开始</span></div>
-        <h3><a href="about.html">为什么我要写这个博客</a></h3>
-        <p>知识如果不写下来，就只是当时的理解。写下第一篇，把学习这件事变成可以回看的过程。</p>
-        <div class="post-meta">
-          <time datetime="2026-09-08">2026-09-08</time>
-          <span class="sep"></span>
-          <span>约 3 分钟</span>
-        </div>
-      </article>
-    </div>
+    <div class="post-grid" id="home-posts"></div>
   </section>
 
   <section class="quote-strip reveal">
@@ -174,22 +117,24 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand">ziyun<span style="color:var(--accent)">.</span>notes</div>
-        <p class="footer-note">一个记录技术、硬件与个人思考的小站。内容随学习进度更新。</p>
+        <p class="footer-note">一个记录技术、硬件与个人思考的小站。正文实时来自 Obsidian 笔记仓库。</p>
       </div>
       <div class="footer-links">
         <a href="index.html">首页</a>
+        <a href="notes.html">全部笔记</a>
         <a href="about.html">关于</a>
-        <a href="posts/linked-list.html">链表笔记</a>
-        <a href="posts/stm32-nvic.html">STM32 中断</a>
+        <a href="https://github.com/ZiYyyun/ZiYyun-ObsidianUnivrse" target="_blank" rel="noopener">笔记仓库</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> ziyun's notes · 保留所有权利</span>
-      <span>用 HTML 与 CSS 手写 · 由 Trae 部署</span>
+      <span>页面与内容分离 · 笔记在仓库里持续生长</span>
     </div>
   </div>
 </footer>
 
+<script src="assets/vendor/marked.min.js"></script>
 <script src="assets/main.js"></script>
+<script src="assets/notes.js"></script>
 </body>
 </html>

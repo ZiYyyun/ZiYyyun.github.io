@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  /* ---------- theme ---------- */
   var root = document.documentElement;
   var toggle = document.querySelector('.theme-toggle');
 
@@ -35,72 +34,88 @@
 
   /* ---------- reading progress ---------- */
   var bar = document.querySelector('.progress');
+
+  function updateProgress() {
+    if (!bar) return;
+    var doc = document.documentElement;
+    var total = doc.scrollHeight - doc.clientHeight;
+    var pct = total > 0 ? (doc.scrollTop / total) * 100 : 0;
+    bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  }
+
   if (bar) {
-    var updateProgress = function () {
-      var doc = document.documentElement;
-      var total = doc.scrollHeight - doc.clientHeight;
-      var pct = total > 0 ? (doc.scrollTop / total) * 100 : 0;
-      bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
-    };
     updateProgress();
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
   }
 
   /* ---------- reveal on scroll ---------- */
-  var items = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && items.length) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    items.forEach(function (el) { io.observe(el); });
-  } else {
-    items.forEach(function (el) { el.classList.add('in'); });
+  function bindReveal(scope) {
+    var items = (scope || document).querySelectorAll('.reveal:not(.in)');
+    if (!items.length) return;
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      items.forEach(function (el) { io.observe(el); });
+    } else {
+      items.forEach(function (el) { el.classList.add('in'); });
+    }
   }
 
   /* ---------- copy code ---------- */
-  document.querySelectorAll('.prose pre').forEach(function (pre) {
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'copy-code';
-    btn.textContent = '复制';
-    btn.addEventListener('click', function () {
-      var code = pre.querySelector('code');
-      if (!code) return;
-      var text = code.innerText;
-      var done = function () {
-        btn.textContent = '已复制';
-        setTimeout(function () { btn.textContent = '复制'; }, 1600);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(function () {});
-      } else {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); done(); } catch (e) {}
-        document.body.removeChild(ta);
-      }
+  function addCopyButtons(scope) {
+    (scope || document).querySelectorAll('.prose pre:not([data-copy-ready])').forEach(function (pre) {
+      pre.setAttribute('data-copy-ready', '1');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code';
+      btn.textContent = '复制';
+      btn.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        if (!code) return;
+        var text = code.innerText;
+        var done = function () {
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = '复制'; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+      pre.appendChild(btn);
     });
-    pre.appendChild(btn);
-  });
+  }
 
   /* ---------- toc scrollspy ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
-  if (tocLinks.length && 'IntersectionObserver' in window) {
+  var spyObserver = null;
+
+  function bindToc(container) {
+    var scope = container || document;
+    var tocLinks = Array.prototype.slice.call(scope.querySelectorAll('.toc a[href^="#"]'));
+    if (!tocLinks.length || !('IntersectionObserver' in window)) return;
+    if (spyObserver) spyObserver.disconnect();
+
     var map = {};
     tocLinks.forEach(function (link) {
-      var id = link.getAttribute('href').slice(1);
+      var id = decodeURIComponent(link.getAttribute('href').slice(1));
       var section = document.getElementById(id);
       if (section) map[id] = link;
     });
-    var spy = new IntersectionObserver(function (entries) {
+
+    spyObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         tocLinks.forEach(function (l) { l.classList.remove('current'); });
@@ -108,11 +123,32 @@
         if (active) active.classList.add('current');
       });
     }, { rootMargin: '-20% 0px -70% 0px' });
-    Object.keys(map).forEach(function (id) { spy.observe(document.getElementById(id)); });
+
+    Object.keys(map).forEach(function (id) {
+      spyObserver.observe(document.getElementById(id));
+    });
   }
 
-  /* ---------- year ---------- */
+  function enhance(scope) {
+    addCopyButtons(scope);
+    bindToc(scope);
+    bindReveal(scope);
+    updateProgress();
+  }
+
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
+
+  window.ZiyunUI = {
+    enhance: enhance,
+    bindToc: bindToc,
+    updateProgress: updateProgress
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { enhance(document); });
+  } else {
+    enhance(document);
+  }
 })();
