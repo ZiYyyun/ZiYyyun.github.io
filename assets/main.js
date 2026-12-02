@@ -32,6 +32,16 @@
     });
   }
 
+  /* ---------- header state ---------- */
+  var header = document.querySelector('.site-header');
+
+  function syncHeader() {
+    if (header) header.classList.toggle('scrolled', window.scrollY > 6);
+  }
+
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
+
   /* ---------- reading progress ---------- */
   var bar = document.querySelector('.progress');
 

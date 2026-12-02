@@ -233,6 +233,12 @@
     rootEl.querySelectorAll('h1, h2, h3, h4').forEach(function (heading, i) {
       heading.id = 'h-' + (i + 1);
     });
+
+    if (window.hljs) {
+      rootEl.querySelectorAll('pre code').forEach(function (block) {
+        try { window.hljs.highlightElement(block); } catch (e) {}
+      });
+    }
   }
 
   function buildToc(rootEl, tocList) {
@@ -252,11 +258,11 @@
     if (!headings.length && aside) aside.style.display = 'none';
   }
 
-  function noteCard(note, indexNumber) {
+  function noteCard(note, indexNumber, delay) {
     var tags = (note.tags || []).slice(0, 3).map(function (tag) {
       return '<span class="tag">' + escapeHtml(tag) + '</span>';
     }).join('');
-    return '<article class="post-card">' +
+    return '<article class="post-card reveal" style="--d:' + (delay || 0) + 'ms">' +
       (indexNumber ? '<span class="index-num">/ ' + indexNumber + '</span>' : '') +
       '<div class="tag-row">' + tags + '</div>' +
       '<h3><a href="note.html?p=' + encodeURIComponent(note.path) + '">' + escapeHtml(note.title) + '</a></h3>' +
@@ -339,7 +345,7 @@
       featured.innerHTML = featuredMarkup(notes[0]);
       featured.classList.add('featured');
       grid.innerHTML = notes.slice(1, 7).map(function (note, i) {
-        return noteCard(note, String(notes.length - i - 1).padStart(2, '0'));
+        return noteCard(note, String(notes.length - i - 1).padStart(2, '0'), i * 70);
       }).join('');
       if (window.ZiyunUI) window.ZiyunUI.enhance(document);
     }).catch(function (error) {
@@ -401,8 +407,8 @@
           list.innerHTML = '<div class="empty-box">没有匹配的笔记，换个关键词试试。</div>';
           return;
         }
-        list.innerHTML = filtered.map(function (note) {
-          return '<article class="note-item">' +
+        list.innerHTML = filtered.map(function (note, i) {
+          return '<article class="note-item reveal" style="--d:' + (i * 45) + 'ms">' +
             '<div class="note-item-main">' +
               '<div class="tag-row">' + (note.tags || []).slice(0, 3).map(function (tag) {
                 return '<span class="tag">' + escapeHtml(tag) + '</span>';
@@ -416,6 +422,7 @@
             '</div>' +
           '</article>';
         }).join('');
+        if (window.ZiyunUI) window.ZiyunUI.enhance(list);
       }
 
       renderList();
@@ -476,6 +483,7 @@
         var parsed = splitFrontmatter(markdown);
         var prepared = transformObsidian(parsed.body, note, index);
         content.innerHTML = renderMarkdown(prepared);
+        content.classList.add('note-enter');
         postProcess(content, note, index);
         buildToc(content, qs('#note-toc'));
         renderNeighbor(note, index);
