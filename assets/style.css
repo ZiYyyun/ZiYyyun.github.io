@@ -621,7 +621,9 @@ img { max-width: 100%; display: block; }
 
 .article-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 64px; padding: 48px 0 72px; }
 
-.prose { max-width: 720px; font-size: 17px; line-height: 2; color: var(--ink-soft); }
+.article-wrap > * { min-width: 0; }
+
+.prose { max-width: 720px; min-width: 0; font-size: 17px; line-height: 2; color: var(--ink-soft); }
 
 .prose > *:first-child { margin-top: 0; }
 
@@ -703,6 +705,7 @@ img { max-width: 100%; display: block; }
   background: #16181a;
   border: 1px solid #26292c;
   overflow-x: auto;
+  max-width: 100%;
   font-size: 13.5px;
   line-height: 1.7;
 }
