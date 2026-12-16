@@ -258,53 +258,80 @@
     if (!headings.length && aside) aside.style.display = 'none';
   }
 
-  function noteCard(note, indexNumber, delay) {
-    var tags = (note.tags || []).slice(0, 3).map(function (tag) {
-      return '<span class="tag">' + escapeHtml(tag) + '</span>';
-    }).join('');
-    return '<article class="post-card reveal" style="--d:' + (delay || 0) + 'ms">' +
-      (indexNumber ? '<span class="index-num">/ ' + indexNumber + '</span>' : '') +
-      '<div class="tag-row">' + tags + '</div>' +
-      '<h3><a href="note.html?p=' + encodeURIComponent(note.path) + '">' + escapeHtml(note.title) + '</a></h3>' +
-      '<p>' + escapeHtml(note.description) + '</p>' +
-      '<div class="post-meta">' +
-        '<time datetime="' + escapeHtml(note.date) + '">' + formatDate(note.date) + '</time>' +
-        '<span class="sep"></span><span>约 ' + (note.readingMinutes || 1) + ' 分钟</span>' +
-      '</div>' +
-    '</article>';
+  function tagLabel(tag) {
+    var parts = String(tag || '').split('/');
+    return parts[parts.length - 1].trim();
   }
 
-  function featuredMarkup(note) {
-    var tags = (note.tags || []).slice(0, 2).map(function (tag, i) {
-      return '<span class="tag' + (i ? ' warm' : '') + '">' + escapeHtml(tag) + '</span>';
-    }).join('');
-    return '<div class="featured-body">' +
-        '<div class="tag-row">' + tags + '</div>' +
-        '<h3><a href="note.html?p=' + encodeURIComponent(note.path) + '">' + escapeHtml(note.title) + '</a></h3>' +
-        '<p>' + escapeHtml(note.description) + '</p>' +
-        '<div class="post-meta">' +
-          '<time datetime="' + escapeHtml(note.date) + '">' + formatDate(note.date) + '</time>' +
-          '<span class="sep"></span><span>约 ' + (note.readingMinutes || 1) + ' 分钟</span>' +
-          '<span class="sep"></span><span>来自 Obsidian</span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="featured-visual" aria-hidden="true">' +
-        '<div class="ring"></div><div class="ring r2"></div>' +
-        '<div class="glyph">#</div><span class="caption">obsidian → web</span>' +
-      '</div>';
+  function uniqueTags(note) {
+    var seen = {};
+    var out = [];
+    (note.tags || []).forEach(function (tag) {
+      var label = tagLabel(tag);
+      var key = label.toLowerCase();
+      if (!label || seen[key]) return;
+      seen[key] = true;
+      out.push(label);
+    });
+    return out;
+  }
+
+  function shortDate(value) {
+    var m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[1] + '.' + m[2] + '.' + m[3] : '—';
+  }
+
+  function noteHref(note) {
+    return 'note.html?p=' + encodeURIComponent(note.path);
+  }
+
+  function rowMarkup(note, num, delay, instant) {
+    var tags = uniqueTags(note);
+    var meta = shortDate(note.date) + ' · ' + (note.readingMinutes || 1) + ' MIN READ';
+    return '<a class="row reveal' + (instant ? ' in' : '') + '" style="--d:' + (delay || 0) + 'ms" href="' + noteHref(note) + '"' +
+      ' data-cursor="OPEN" data-title="' + escapeHtml(note.title) + '"' +
+      ' data-peek-title="' + escapeHtml(note.title) + '"' +
+      ' data-peek-desc="' + escapeHtml(plainExcerpt(note.description, 150)) + '"' +
+      ' data-peek-tags="' + escapeHtml(tags.slice(0, 3).join(' / ')) + '"' +
+      ' data-peek-meta="' + escapeHtml(meta) + '">' +
+      '<span class="row-num">' + escapeHtml(num) + '</span>' +
+      '<span class="row-main"><span class="row-title">' + escapeHtml(note.title) + '</span>' +
+        '<span class="row-desc">' + escapeHtml(plainExcerpt(note.description, 90)) + '</span></span>' +
+      '<span class="row-tags">' + tags.slice(0, 2).map(function (t) { return '<i>' + escapeHtml(t) + '</i>'; }).join('') + '</span>' +
+      '<span class="row-date">' + escapeHtml(shortDate(note.date)) + '</span>' +
+      '<span class="row-arrow" aria-hidden="true">↗</span>' +
+    '</a>';
+  }
+
+  function allTags(notes) {
+    var counts = {};
+    var names = {};
+    notes.forEach(function (note) {
+      uniqueTags(note).forEach(function (label) {
+        var key = label.toLowerCase();
+        counts[key] = (counts[key] || 0) + 1;
+        names[key] = names[key] || label;
+      });
+    });
+    return Object.keys(counts)
+      .sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); })
+      .map(function (key) { return { key: key, label: names[key], count: counts[key] }; });
+  }
+
+  function setCounter(el, value) {
+    if (el.hasAttribute('data-countup') && window.ZiyunUI) window.ZiyunUI.countUp(el, value);
+    else el.textContent = String(value);
   }
 
   function updateCounters(index) {
     var notes = index.notes || [];
-    document.querySelectorAll('[data-note-count]').forEach(function (el) {
-      el.textContent = String(notes.length);
-    });
-    var tags = {};
-    notes.forEach(function (note) {
-      (note.tags || []).forEach(function (tag) { tags[tag] = (tags[tag] || 0) + 1; });
-    });
-    document.querySelectorAll('[data-tag-count]').forEach(function (el) {
-      el.textContent = String(Object.keys(tags).length);
+    var tags = allTags(notes);
+    var minutes = notes.reduce(function (sum, n) { return sum + (n.readingMinutes || 1); }, 0);
+    document.querySelectorAll('[data-note-count]').forEach(function (el) { setCounter(el, notes.length); });
+    document.querySelectorAll('[data-tag-count]').forEach(function (el) { setCounter(el, tags.length); });
+    document.querySelectorAll('[data-read-count]').forEach(function (el) { setCounter(el, minutes); });
+    document.querySelectorAll('[data-sync]').forEach(function (el) {
+      el.textContent = shortDate(index.generatedAt || (notes[0] && notes[0].date));
     });
   }
 
@@ -317,40 +344,44 @@
     '</div>';
   }
 
-  function skeletonCards(count) {
+  function skeletonRows(count) {
     var out = '';
-    for (var i = 0; i < count; i++) {
-      out += '<article class="post-card skeleton-card"><div class="skeleton-line w40"></div>' +
-        '<div class="skeleton-line w90 tall"></div><div class="skeleton-line w70 tall"></div>' +
-        '<div class="skeleton-line w50"></div></article>';
-    }
+    for (var i = 0; i < count; i++) out += '<div class="skeleton-row"></div>';
     return out;
   }
 
   /* ---------- home ---------- */
   function initHome() {
-    var featured = qs('#home-featured');
-    var grid = qs('#home-posts');
-    if (!featured || !grid) return;
-    grid.innerHTML = skeletonCards(4);
+    var list = qs('#home-rows');
+    if (!list) return;
+    list.innerHTML = skeletonRows(6);
 
     loadIndex().then(function (index) {
       updateCounters(index);
       var notes = index.notes || [];
       if (!notes.length) {
-        renderError(featured, '还没有已发布的笔记', '在 Obsidian 笔记仓库中给笔记加上 #blog 标签，索引会自动更新。');
-        grid.innerHTML = '';
+        renderError(list, '还没有已发布的笔记', '在 Obsidian 笔记仓库中给笔记加上 #blog 标签，索引会自动更新。');
         return;
       }
-      featured.innerHTML = featuredMarkup(notes[0]);
-      featured.classList.add('featured');
-      grid.innerHTML = notes.slice(1, 7).map(function (note, i) {
-        return noteCard(note, String(notes.length - i - 1).padStart(2, '0'), i * 70);
-      }).join('');
-      if (window.ZiyunUI) window.ZiyunUI.enhance(document);
+      var shown = notes.slice(0, 8);
+      list.innerHTML = shown.map(function (note, i) {
+        return rowMarkup(note, String(notes.length - i).padStart(2, '0'), i * 60);
+      }).join('') +
+        '<a class="row big reveal" href="notes.html" data-cursor="ALL" data-title="全部笔记">' +
+          '<span class="row-num">→</span>' +
+          '<span class="row-main"><span class="row-title">浏览全部 ' + notes.length + ' 篇笔记</span></span>' +
+          '<span class="row-tags"></span><span class="row-date"></span>' +
+          '<span class="row-arrow" aria-hidden="true">↗</span>' +
+        '</a>';
+
+      if (window.ZiyunUI) {
+        var tags = allTags(notes).map(function (t) { return t.label; });
+        var words = tags.slice(0, 12);
+        if (words.length >= 4) window.ZiyunUI.initMarquee(words);
+        window.ZiyunUI.enhance(document);
+      }
     }).catch(function (error) {
-      renderError(featured, '笔记加载失败', error.message);
-      grid.innerHTML = '';
+      renderError(list, '笔记加载失败', error.message);
     });
   }
 
@@ -361,21 +392,18 @@
     var countEl = qs('#notes-count');
     var filterEl = qs('#tag-filter');
     var searchEl = qs('#notes-search');
-    list.innerHTML = '<div class="loading-line">正在从笔记仓库加载…</div>';
+    list.innerHTML = skeletonRows(7);
 
     loadIndex().then(function (index) {
       updateCounters(index);
       var notes = index.notes || [];
-      var tagCounts = {};
-      notes.forEach(function (note) {
-        (note.tags || []).forEach(function (tag) { tagCounts[tag] = (tagCounts[tag] || 0) + 1; });
-      });
-      var tags = Object.keys(tagCounts).sort(function (a, b) { return tagCounts[b] - tagCounts[a]; });
+      var tags = allTags(notes);
+      var rendered = false;
 
       if (filterEl) {
         filterEl.innerHTML = '<button type="button" class="chip active" data-tag="">全部 <em>' + notes.length + '</em></button>' +
           tags.map(function (tag) {
-            return '<button type="button" class="chip" data-tag="' + escapeHtml(tag) + '">' + escapeHtml(tag) + ' <em>' + tagCounts[tag] + '</em></button>';
+            return '<button type="button" class="chip" data-tag="' + escapeHtml(tag.key) + '">' + escapeHtml(tag.label) + ' <em>' + tag.count + '</em></button>';
           }).join('');
         filterEl.addEventListener('click', function (e) {
           var btn = e.target.closest('.chip');
@@ -396,10 +424,10 @@
 
       function renderList() {
         var filtered = notes.filter(function (note) {
-          var matchTag = !state.tag || (note.tags || []).indexOf(state.tag) !== -1;
-          if (!matchTag) return false;
+          var labels = uniqueTags(note).map(function (t) { return t.toLowerCase(); });
+          if (state.tag && labels.indexOf(state.tag) === -1) return false;
           if (!state.keyword) return true;
-          var haystack = [note.title, note.description, (note.tags || []).join(' ')].join(' ').toLowerCase();
+          var haystack = [note.title, note.description, labels.join(' ')].join(' ').toLowerCase();
           return haystack.indexOf(state.keyword) !== -1;
         });
         if (countEl) countEl.textContent = String(filtered.length);
@@ -407,21 +435,19 @@
           list.innerHTML = '<div class="empty-box">没有匹配的笔记，换个关键词试试。</div>';
           return;
         }
-        list.innerHTML = filtered.map(function (note, i) {
-          return '<article class="note-item reveal" style="--d:' + (i * 45) + 'ms">' +
-            '<div class="note-item-main">' +
-              '<div class="tag-row">' + (note.tags || []).slice(0, 3).map(function (tag) {
-                return '<span class="tag">' + escapeHtml(tag) + '</span>';
-              }).join('') + '</div>' +
-              '<h3><a href="note.html?p=' + encodeURIComponent(note.path) + '">' + escapeHtml(note.title) + '</a></h3>' +
-              '<p class="excerpt">' + escapeHtml(note.description) + '</p>' +
-            '</div>' +
-            '<div class="note-item-meta">' +
-              '<time datetime="' + escapeHtml(note.date) + '">' + formatDate(note.date) + '</time>' +
-              '<span>约 ' + (note.readingMinutes || 1) + ' 分钟</span>' +
-            '</div>' +
-          '</article>';
-        }).join('');
+        var html = '';
+        var year = null;
+        filtered.forEach(function (note, i) {
+          var y = String(note.date || '').slice(0, 4) || '----';
+          if (y !== year) {
+            year = y;
+            var n = filtered.filter(function (x) { return String(x.date || '').slice(0, 4) === y; }).length;
+            html += '<div class="year-sep"><b>' + escapeHtml(y) + '</b><span class="label"><b>' + n + '</b> NOTES</span></div>';
+          }
+          html += rowMarkup(note, String(notes.indexOf(note) === -1 ? i + 1 : notes.length - notes.indexOf(note)).padStart(2, '0'), Math.min(i, 8) * 45, rendered);
+        });
+        list.innerHTML = html;
+        rendered = true;
         if (window.ZiyunUI) window.ZiyunUI.enhance(list);
       }
 
@@ -449,7 +475,7 @@
       if (!note) throw new Error('没有找到这篇笔记，可能尚未标记为 #blog 或已移动位置。');
 
       updateCounters(index);
-      document.title = note.title + ' · ziyun\'s notes';
+      document.title = note.title + ' · ziyun/notes';
       var desc = qs('meta[name="description"]');
       if (desc) desc.setAttribute('content', note.description);
 
@@ -457,7 +483,7 @@
       qs('#note-desc').textContent = note.description;
       var tagsEl = qs('#note-tags');
       if (tagsEl) {
-        tagsEl.innerHTML = (note.tags || []).map(function (tag) {
+        tagsEl.innerHTML = uniqueTags(note).map(function (tag) {
           return '<span class="tag">' + escapeHtml(tag) + '</span>';
         }).join('') + '<span class="tag warm">Obsidian 同步</span>';
       }
@@ -505,11 +531,11 @@
     var neighbor = pos >= 0 ? notes[pos + 1] : null;
     if (!neighbor) {
       slot.href = 'notes.html';
-      slot.innerHTML = '<div><span>回到列表</span><strong>浏览全部笔记</strong></div><span class="arrow">→</span>';
+      slot.innerHTML = '<div><span>回到列表</span><strong>浏览全部笔记</strong></div><span class="arrow">↗</span>';
       return;
     }
     slot.href = 'note.html?p=' + encodeURIComponent(neighbor.path);
-    slot.innerHTML = '<div><span>下一篇</span><strong>' + escapeHtml(neighbor.title) + '</strong></div><span class="arrow">→</span>';
+    slot.innerHTML = '<div><span>下一篇</span><strong>' + escapeHtml(neighbor.title) + '</strong></div><span class="arrow">↗</span>';
   }
 
   function init() {
