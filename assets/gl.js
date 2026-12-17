@@ -9,7 +9,7 @@
   var FRAG = [
     'precision highp float;',
     'uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uMouseA;',
-    'uniform float uIntro;uniform float uScroll;uniform float uFade;uniform float uBg;uniform float uHasText;',
+    'uniform float uIntro;uniform float uScroll;uniform float uFade;uniform float uBg;uniform float uHasText;uniform float uEclipse;',
     'uniform vec3 uC0;uniform vec3 uC1;uniform vec3 uC2;uniform vec3 uC3;',
     'uniform vec4 uClick;uniform sampler2D uText;',
     'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
@@ -28,17 +28,29 @@
     ' if(uClick.w>.5){vec2 c=vec2((uClick.x-.5)*asp,uClick.y-.5);float age=t-uClick.z;float r=age*.85;',
     '   rip=exp(-pow((length(p-c)-r)*13.,2.))*exp(-age*1.5);}',
     ' vec2 q=p*2.3+(p-m)*g*.9;q.y+=uScroll*.5;',
-    ' float w1=fbm(q+vec2(t*.07,-t*.05));',
-    ' float w2=fbm(q*1.45+w1*2.5+vec2(-t*.05,t*.08));',
+    ' float w1=fbm(q+vec2(t*.055,-t*.04));',
+    ' float w2=fbm(q*1.45+w1*2.5+vec2(-t*.04,t*.065));',
     ' float f=smoothstep(.12,.92,w2);',
-    ' float txt=0.;if(uHasText>.5){txt=texture2D(uText,uv).r;}',
-    ' float sweep=uIntro*1.7-uv.y*.95-w1*.45;txt*=smoothstep(0.,.22,sweep);',
-    ' float pulse=.035*sin(t*.9+w1*6.);',
-    ' float topDim=uHasText>.5?1.-.7*smoothstep(.5,.78,uv.y):1.;'+
-    ' float bg=f*(.26+.2*uBg)*topDim+g*.34+rip*.55;bg*=smoothstep(0.,.5,uIntro*1.4-uv.y*.5);',
-    ' float fg=.46+f*.5+g*.28+rip*.5+pulse;',
-    ' float v=mix(bg,fg,txt);',
-    ' if(uFade>.5){v*=smoothstep(.0,.78,uv.y);}',
+    ' float v=0.;',
+    ' if(uEclipse>.5){',
+    '   vec2 ep=asp>1.?vec2(p.x*.74,p.y*1.04):vec2(p.x/max(.52,asp*1.38),p.y*1.18);',
+    '   float rad=length(ep+(vec2(w1,w2)-.5)*.085);',
+    '   float ring=exp(-pow((rad-.37-.012*sin(t*.48))*6.8,2.));',
+    '   float mist=f*.28*smoothstep(.27,.45,rad)*(1.-smoothstep(.54,.96,rad));',
+    '   float coreMask=smoothstep(.24,.36,rad);',
+    '   float edgeSafe=smoothstep(.04,.16,uv.y)*(1.-smoothstep(.84,.96,uv.y));',
+    '   v=(ring*(.48+f*.42)+mist+g*.26*smoothstep(.16,.3,rad)+rip*.48)*coreMask*edgeSafe;',
+    '   v*=smoothstep(0.,.65,uIntro*1.25-rad*.35);',
+    ' }else{',
+    '   float txt=0.;if(uHasText>.5){txt=texture2D(uText,uv).r;}',
+    '   float sweep=uIntro*1.7-uv.y*.95-w1*.45;txt*=smoothstep(0.,.22,sweep);',
+    '   float pulse=.035*sin(t*.9+w1*6.);',
+    '   float topDim=uHasText>.5?1.-.7*smoothstep(.5,.78,uv.y):1.;',
+    '   float bg=f*(.26+.2*uBg)*topDim+g*.34+rip*.55;bg*=smoothstep(0.,.5,uIntro*1.4-uv.y*.5);',
+    '   float fg=.46+f*.5+g*.28+rip*.5+pulse;',
+    '   v=mix(bg,fg,txt);',
+    '   if(uFade>.5){v*=smoothstep(.0,.78,uv.y);}',
+    ' }',
     ' float x=clamp(v,0.,1.)*3.;float base=floor(x);float fr=x-base;',
     ' float idx=min(base+step(b8(frag),fr),3.);',
     ' vec3 c=idx<.5?uC0:(idx<1.5?uC1:(idx<2.5?uC2:uC3));',
@@ -90,6 +102,7 @@
     this.linesPortrait = (canvas.getAttribute('data-text-portrait') || '').split('|').filter(Boolean);
     this.maxH = parseFloat(canvas.getAttribute('data-maxh')) || 0.62;
     this.fade = canvas.hasAttribute('data-fade') ? 1 : 0;
+    this.eclipse = canvas.hasAttribute('data-eclipse') ? 1 : 0;
     this.bgLevel = parseFloat(canvas.getAttribute('data-bg') || '1');
     this.cell = parseFloat(canvas.getAttribute('data-cell')) || 0;
     this.align = canvas.getAttribute('data-align') || 'bottom';
@@ -125,7 +138,7 @@
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     this.u = {};
-    ['uRes', 'uTime', 'uMouse', 'uMouseA', 'uIntro', 'uScroll', 'uFade', 'uBg', 'uHasText', 'uC0', 'uC1', 'uC2', 'uC3', 'uClick', 'uText']
+    ['uRes', 'uTime', 'uMouse', 'uMouseA', 'uIntro', 'uScroll', 'uFade', 'uBg', 'uHasText', 'uEclipse', 'uC0', 'uC1', 'uC2', 'uC3', 'uClick', 'uText']
       .forEach(function (n) { self.u[n] = gl.getUniformLocation(prog, n); });
 
     if (this.textCanvas) {
@@ -230,6 +243,7 @@
     this.gl.uniform2f(this.u.uRes, w, h);
     this.gl.uniform1f(this.u.uFade, this.fade);
     this.gl.uniform1f(this.u.uBg, this.bgLevel);
+    this.gl.uniform1f(this.u.uEclipse, this.eclipse);
     if (this.textCanvas) {
       this.drawText(w, h);
       this.gl.uniform1f(this.u.uHasText, 1);

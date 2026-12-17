@@ -1,119 +1,78 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ziyun / notes — 代码、硬件与思考</title>
-<meta name="description" content="ziyun 的技术笔记：嵌入式 Linux、STM32、驱动与模块实操。笔记写在 Obsidian，这里实时生长。">
-<meta name="theme-color" content="#0b0a09">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ff4d1c'/><text x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='%230b0a09' font-family='Arial,sans-serif'>z</text></svg>">
+<title>ziyun — 明道若昧，行道若退</title>
+<meta name="description" content="明道若昧，行道若退 · ziyun 的个人空间与笔记入口。">
+<meta name="theme-color" content="#ece8e1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2372887e'/><text x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='%23f7f4ef' font-family='Arial,sans-serif'>z</text></svg>">
+<link rel="preload" href="assets/fonts/NotoSerifSC-motto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BricolageGrotesque-normal-200_800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261216">
+<link rel="stylesheet" href="assets/style.css?v=20261218">
 <script>
   (function () {
     var r = document.documentElement;
     r.classList.add('js');
     try {
-      r.setAttribute('data-theme', localStorage.getItem('ziyun-theme') || 'dark');
-      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var nav = sessionStorage.getItem('ziyun-nav');
-      if (nav) { r.classList.add('enter'); sessionStorage.removeItem('ziyun-nav'); }
-      else if (!rm && /\/(index\.html)?$/.test(location.pathname) && !sessionStorage.getItem('ziyun-booted')) r.classList.add('booting');
+      r.setAttribute('data-theme', localStorage.getItem('ziyun-morandi-theme') || 'light');
+      if (sessionStorage.getItem('ziyun-nav')) {
+        r.classList.add('enter');
+        sessionStorage.removeItem('ziyun-nav');
+      }
     } catch (e) {}
   })();
 </script>
-<noscript><style>.curtain,.loader{display:none!important}.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<noscript><style>.curtain{display:none!important}.motto-verse i,.motto-verse .verse-mark,.seal,.motto-sub{opacity:1!important;filter:none!important;transform:none!important}</style></noscript>
 </head>
 <body data-page="home">
-<div class="progress" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="curtain" aria-hidden="true"><span>ziyun / notes</span><b>→</b></div>
-<div class="loader" aria-hidden="true">
-  <div class="loader-log">
-    <span>mount /notes</span><span>sync obsidian.repo</span><span>warm dither.field</span><span>link ziyun.site</span>
-  </div>
-  <div class="loader-count"><b>000</b><small>ZIYUN / NOTES — BOOT</small></div>
-  <div class="loader-bar"></div>
-</div>
 <div class="cursor" aria-hidden="true"><i class="cursor-dot"></i><i class="cursor-ring"><span></span></i></div>
-<div class="meter" aria-hidden="true">scroll <b data-meter>000</b>%</div>
 
 <header class="site-header">
   <a class="brand" href="index.html" data-title="首页" data-magnetic><span class="brand-mark">z</span>ziyun<sup>®</sup></a>
   <nav class="nav" id="nav" aria-label="主导航">
-      <a href="index.html" class="active" data-title="首页"><sup>01</sup><span class="roll"><span>首页</span><span aria-hidden="true">首页</span></span></a>
-      <a href="notes.html" data-title="文章"><sup>02</sup><span class="roll"><span>文章</span><span aria-hidden="true">文章</span></span></a>
-      <a href="about.html" data-title="关于"><sup>03</sup><span class="roll"><span>关于</span><span aria-hidden="true">关于</span></span></a>
+    <a href="index.html" class="active" data-title="首页"><sup>01</sup><span class="roll"><span>首页</span><span aria-hidden="true">首页</span></span></a>
+    <a href="notes.html" data-title="文章"><sup>02</sup><span class="roll"><span>文章</span><span aria-hidden="true">文章</span></span></a>
+    <a href="about.html" data-title="关于"><sup>03</sup><span class="roll"><span>关于</span><span aria-hidden="true">关于</span></span></a>
   </nav>
   <div class="header-tools">
-    <span class="clock" data-clock aria-hidden="true">--:--:--</span>
     <button class="icon-btn theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" data-magnetic><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="icon-btn menu-btn" type="button" aria-label="展开菜单" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
   </div>
 </header>
 
 <main>
+  <section class="sanctuary" aria-label="座右铭">
+    <canvas class="gl" data-gl data-eclipse data-cell="3" aria-hidden="true"></canvas>
 
-  <section class="hero" aria-label="首屏">
-    <canvas class="gl" data-gl data-text="ZIYUN" data-text-portrait="ZI|YUN" data-maxh=".6" aria-hidden="true"></canvas>
-    <div class="hero-ui">
-      <p class="hero-lede"><em>记录代码、硬件与思考</em>的角落。<br>从 i.MX6ULL 的第一个点灯程序，到 LoRa、NB-IoT 与 LVGL——笔记写在 Obsidian 里，在这里<strong>实时生长</strong>。</p>
-      <dl class="readout">
-        <div><dt>Status</dt><dd><i class="blink"></i>Online</dd></div>
-        <div><dt>Notes</dt><dd data-note-count>--</dd></div>
-        <div><dt>Tags</dt><dd data-tag-count>--</dd></div>
-        <div><dt>Synced</dt><dd data-sync>--</dd></div>
-      </dl>
+    <div class="motto-stage">
+      <h1 class="motto-verse" aria-label="明道若昧，行道若退">
+        <span class="verse-line" aria-hidden="true">
+          <i style="--k:0">明</i><i style="--k:1">道</i><i style="--k:2">若</i><i style="--k:3">昧</i><span class="verse-mark" style="--k:4">，</span>
+        </span>
+        <span class="verse-line verse-second" aria-hidden="true">
+          <i style="--k:5">行</i><i style="--k:6">道</i><i style="--k:7">若</i><i style="--k:8">退</i><span class="seal" title="紫云"><span>紫</span><span>云</span></span>
+        </span>
+      </h1>
+      <p class="motto-sub">The bright path seems dim; to walk it is to recede.</p>
     </div>
-    <h1 class="hero-word">ziyun — 嵌入式笔记</h1>
-  </section>
 
-  <section class="marquee" aria-hidden="true">
-    <div class="marquee-row" data-dir="-1"><span class="marquee-item">Embedded</span><span class="marquee-item o">Linux</span><span class="marquee-item">STM32</span><span class="marquee-item o">i.MX6ULL</span><span class="marquee-item">LVGL</span><span class="marquee-item o">LoRa</span></div>
-    <div class="marquee-row alt" data-dir="1"><span class="marquee-item">notes from the bench</span><span class="marquee-item o">code &amp; hardware</span><span class="marquee-item">debug, again</span><span class="marquee-item o">written in Obsidian</span></div>
-  </section>
-
-  <section class="manifesto wrap">
-    <span class="label"><b>(01)</b> 这里是什么</span>
-    <p data-scrollwords>写代码，焊电路，踩坑，再把坑一格一格填平。笔记写在 Obsidian 里，只要打上一个 <em>#blog</em> 标签，它就会出现在这里——没有数据库，没有构建文章的步骤，页面打开的那一刻，文字才从仓库里长出来。</p>
-  </section>
-
-  <section class="idx" id="notes">
-    <div class="idx-head">
-      <h2 class="idx-title" data-split>最新笔记</h2>
-      <span class="label reveal"><b>(02)</b><br><span data-note-count>--</span> 篇 · 按更新时间倒序<br>悬停预览，点击阅读</span>
+    <div class="sanctuary-foot">
+      <span class="sanctuary-sign">LAOZI · XLI</span>
+      <a class="portal-link" href="notes.html" data-title="文章" data-cursor="ENTER" data-magnetic>
+        <span class="portal-dot" aria-hidden="true"></span>
+        <span>进入笔记</span>
+        <span class="portal-count" data-note-count>--</span>
+        <span class="portal-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
-    <div class="rows" id="home-rows"></div>
-  </section>
-
-  <section class="stats" aria-label="站点统计">
-    <div class="stat reveal"><b data-note-count data-countup>0</b><span class="label">篇已发布笔记</span></div>
-    <div class="stat reveal" style="--d:120ms"><b data-tag-count data-countup>0</b><span class="label">个主题标签</span></div>
-    <div class="stat reveal" style="--d:240ms"><b data-read-count data-countup>0</b><span class="label">分钟累计阅读量</span></div>
   </section>
 </main>
 
-<footer class="site-footer">
-  <div class="foot-top">
-    <p class="foot-lede" data-split>发现了错误，<br>或者只是想<em>聊聊</em>？</p>
-    <a class="foot-mail" href="#" data-mail="hello [at] ziyun [dot] dev" data-cursor="MAIL">hello [at] ziyun [dot] dev ↗</a>
-  </div>
-  <nav class="foot-links" aria-label="页脚导航">
-    <a href="index.html">首页</a>
-    <a href="notes.html">全部笔记</a>
-    <a href="about.html">关于</a>
-    <a href="https://github.com/ZiYyyun/ZiYyun-ObsidianUnivrse" target="_blank" rel="noopener">笔记仓库 ↗</a>
-    <a class="to-top" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到顶部 ↑</a>
-  </nav>
-  <div class="foot-word" aria-hidden="true"><span>z</span><span>i</span><span>y</span><span>u</span><span>n</span></div>
-  <div class="foot-bottom">
-    <span>© <span data-year>2026</span> ziyun / notes</span>
-    <span>正文实时来自 Obsidian 仓库 — 页面与内容分离</span>
-  </div>
-</footer>
-
-<script src="assets/main.js?v=20261216"></script>
-<script src="assets/gl.js?v=20261216"></script>
-<script src="assets/notes.js?v=20261216"></script>
+<script src="assets/main.js?v=20261218"></script>
+<script src="assets/gl.js?v=20261218"></script>
+<script src="assets/notes.js?v=20261218"></script>
 </body>
 </html>

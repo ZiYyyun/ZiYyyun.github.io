@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>全部笔记 · ziyun / notes</title>
-<meta name="description" content="来自 Obsidian 笔记仓库的全部技术笔记，可按标签与关键词筛选。">
-<meta name="theme-color" content="#0b0a09">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ff4d1c'/><text x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='%230b0a09' font-family='Arial,sans-serif'>z</text></svg>">
+<title>文章 · ziyun / notes</title>
+<meta name="description" content="浮动粒子标签星群与全部笔记，点击任意标签即可跳转筛选。">
+<meta name="theme-color" content="#ece8e1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2372887e'/><text x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='%23f7f4ef' font-family='Arial,sans-serif'>z</text></svg>">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-normal-200_800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261216">
+<link rel="stylesheet" href="assets/style.css?v=20261218">
 <script>
   (function () {
     var r = document.documentElement;
     r.classList.add('js');
     try {
-      r.setAttribute('data-theme', localStorage.getItem('ziyun-theme') || 'dark');
-      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var nav = sessionStorage.getItem('ziyun-nav');
-      if (nav) { r.classList.add('enter'); sessionStorage.removeItem('ziyun-nav'); }
-      else if (!rm && /\/(index\.html)?$/.test(location.pathname) && !sessionStorage.getItem('ziyun-booted')) r.classList.add('booting');
+      r.setAttribute('data-theme', localStorage.getItem('ziyun-morandi-theme') || 'light');
+      if (sessionStorage.getItem('ziyun-nav')) {
+        r.classList.add('enter');
+        sessionStorage.removeItem('ziyun-nav');
+      }
     } catch (e) {}
   })();
 </script>
-<noscript><style>.curtain,.loader{display:none!important}.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<noscript><style>.curtain{display:none!important}.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body data-page="notes">
 <div class="progress" aria-hidden="true"></div>
@@ -34,9 +34,9 @@
 <header class="site-header">
   <a class="brand" href="index.html" data-title="首页" data-magnetic><span class="brand-mark">z</span>ziyun<sup>®</sup></a>
   <nav class="nav" id="nav" aria-label="主导航">
-      <a href="index.html" data-title="首页"><sup>01</sup><span class="roll"><span>首页</span><span aria-hidden="true">首页</span></span></a>
-      <a href="notes.html" class="active" data-title="文章"><sup>02</sup><span class="roll"><span>文章</span><span aria-hidden="true">文章</span></span></a>
-      <a href="about.html" data-title="关于"><sup>03</sup><span class="roll"><span>关于</span><span aria-hidden="true">关于</span></span></a>
+    <a href="index.html" data-title="首页"><sup>01</sup><span class="roll"><span>首页</span><span aria-hidden="true">首页</span></span></a>
+    <a href="notes.html" class="active" data-title="文章"><sup>02</sup><span class="roll"><span>文章</span><span aria-hidden="true">文章</span></span></a>
+    <a href="about.html" data-title="关于"><sup>03</sup><span class="roll"><span>关于</span><span aria-hidden="true">关于</span></span></a>
   </nav>
   <div class="header-tools">
     <span class="clock" data-clock aria-hidden="true">--:--:--</span>
@@ -46,31 +46,50 @@
 </header>
 
 <main>
+  <section class="cosmos-stage" id="tag-cosmos" aria-label="浮动粒子标签星群">
+    <canvas class="cosmos-canvas" id="cosmos-canvas" aria-hidden="true"></canvas>
 
-  <section class="page-hero" aria-label="标题">
-    <canvas class="gl" data-gl data-text="NOTES" data-text-portrait="NO|TES" data-maxh=".56" aria-hidden="true"></canvas>
-    <div class="hero-ui">
-      <p class="hero-lede"><em>全部笔记。</em><br>带 <strong>#blog</strong> 标签的 Obsidian 笔记，列表来自索引，正文打开时才从仓库读取。</p>
-      <dl class="readout">
-        <div><dt>Notes</dt><dd data-note-count>--</dd></div>
-        <div><dt>Tags</dt><dd data-tag-count>--</dd></div>
-        <div><dt>Synced</dt><dd data-sync>--</dd></div>
-        <div><dt>Source</dt><dd><a href="https://github.com/ZiYyyun/ZiYyun-ObsidianUnivrse" target="_blank" rel="noopener">GitHub ↗</a></dd></div>
-      </dl>
+    <div class="cosmos-hud cosmos-hud-top">
+      <div class="cosmos-heading">
+        <span class="label"><b>CONSTELLATION</b> · 标签星群</span>
+        <h1 class="cosmos-title">点选浮游粒子，切入一束笔记</h1>
+      </div>
+      <div class="cosmos-stat label">
+        <span><b data-note-count>--</b> NOTES</span>
+        <span>·</span>
+        <span><b data-tag-count>--</b> TAGS</span>
+      </div>
     </div>
-    <h1 class="hero-word">全部笔记</h1>
+
+    <div class="cosmos-nodes" id="cosmos-nodes" role="navigation" aria-label="按标签筛选笔记"></div>
+
+    <div class="cosmos-hud cosmos-hud-bottom">
+      <span class="label cosmos-hint">光标掠过扰动粒子场 · 点击标签跳转对应筛选</span>
+      <a class="cosmos-all-btn" href="#notes-results" id="cosmos-view-all" data-no-transition data-cursor="LIST">
+        <span>全部列表</span><i aria-hidden="true">↓</i>
+      </a>
+    </div>
   </section>
 
-  <section class="toolbar" aria-label="搜索与筛选">
-    <label class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      <input id="notes-search" type="search" placeholder="搜索标题、摘要或标签…" autocomplete="off" aria-label="搜索笔记">
-      <span class="count"><b id="notes-count">—</b> 篇</span>
-    </label>
-    <div class="chips" id="tag-filter" aria-label="按标签筛选"></div>
-  </section>
+  <section class="notes-deck" id="notes-results" aria-label="笔记列表">
+    <div class="toolbar">
+      <div class="active-filter" id="active-filter" hidden>
+        <span class="label">正在筛选</span>
+        <button type="button" class="active-tag-pill" id="clear-tag-btn" title="清除标签筛选">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <b id="active-tag-name">#—</b>
+          <i aria-hidden="true">×</i>
+        </button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="notes-search" type="search" placeholder="搜索标题、摘要或标签…" autocomplete="off" aria-label="搜索笔记">
+        <span class="count"><b id="notes-count">—</b> 篇</span>
+      </label>
+    </div>
 
-  <div class="rows" id="notes-list"><div class="loading-line">正在从笔记仓库加载…</div></div>
+    <div class="rows" id="notes-list"><div class="loading-line">正在从笔记仓库加载…</div></div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -92,8 +111,8 @@
   </div>
 </footer>
 
-<script src="assets/main.js?v=20261216"></script>
-<script src="assets/gl.js?v=20261216"></script>
-<script src="assets/notes.js?v=20261216"></script>
+<script src="assets/main.js?v=20261218"></script>
+<script src="assets/gl.js?v=20261218"></script>
+<script src="assets/notes.js?v=20261218"></script>
 </body>
 </html>

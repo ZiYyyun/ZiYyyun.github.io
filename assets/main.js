@@ -15,15 +15,15 @@
   /* ---------- theme ---------- */
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
-    try { localStorage.setItem('ziyun-theme', theme); } catch (e) {}
+    try { localStorage.setItem('ziyun-morandi-theme', theme); } catch (e) {}
     var meta = qs('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0a09' : '#e9e3d5');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#222625' : '#ece8e1');
   }
   var toggle = qs('.theme-toggle');
   if (toggle) toggle.addEventListener('click', function () {
     applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   });
-  applyTheme(root.getAttribute('data-theme') || 'dark');
+  applyTheme(root.getAttribute('data-theme') || 'light');
 
   /* ---------- mobile nav ---------- */
   var menuBtn = qs('.menu-btn');
@@ -422,7 +422,7 @@
     document.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target.closest && e.target.closest('a[href]');
-      if (!a || !curtain) return;
+      if (!a || !curtain || a.hasAttribute('data-no-transition')) return;
       var href = a.getAttribute('href');
       if (!href || href.charAt(0) === '#' || a.target === '_blank' || a.hasAttribute('download')) return;
       var url;
@@ -441,6 +441,18 @@
     window.addEventListener('pageshow', function (e) {
       if (e.persisted && curtain) curtain.classList.remove('leave');
     });
+  }
+
+  /* ---------- motto subtle parallax ---------- */
+  function bindMottoParallax() {
+    var stage = qs('.motto-stage');
+    if (!stage || !fine || reduced) return;
+    window.addEventListener('pointermove', function (e) {
+      var nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      var ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      stage.style.setProperty('--px', nx.toFixed(3));
+      stage.style.setProperty('--py', ny.toFixed(3));
+    }, { passive: true });
   }
   function enterPage() {
     if (root.classList.contains('enter') && curtain) {
@@ -505,7 +517,7 @@
 
   function start() {
     qsa('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
-    initCursor(); bindMagnetic(); bindPeek(); bindTransitions();
+    initCursor(); bindMagnetic(); bindPeek(); bindTransitions(); bindMottoParallax();
     initMarquee();
     enhance(document);
     enterPage();
