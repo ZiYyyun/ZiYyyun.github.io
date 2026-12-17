@@ -17,7 +17,7 @@
     root.setAttribute('data-theme', theme);
     try { localStorage.setItem('ziyun-morandi-theme', theme); } catch (e) {}
     var meta = qs('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#222625' : '#ece8e1');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1e2124' : '#eeebe5');
   }
   var toggle = qs('.theme-toggle');
   if (toggle) toggle.addEventListener('click', function () {

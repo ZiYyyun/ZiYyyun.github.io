@@ -12,55 +12,55 @@
 :root,
 [data-theme='light']{
   color-scheme: light;
-  --bg:#ece8e1;
-  --bg2:#e3ded5;
-  --bg3:#d7d1c6;
-  --ink:#323634;
-  --ink2:#595f5b;
-  --mute:#7e847e;
-  --line:rgba(50,54,52,.11);
-  --line2:rgba(50,54,52,.22);
-  --acc:#72887e;
-  --acc-text:#50665c;
-  --acc-ink:#f7f4ef;
-  --m-sage:#72887e;
-  --m-blue:#7a8d9b;
-  --m-clay:#b08376;
-  --m-ochre:#a89478;
-  --code-bg:#292d2c;
-  --code-ink:#e2ddd3;
-  --grain-op:.065;
+  --bg:#eeebe5;
+  --bg2:#e5e1d9;
+  --bg3:#dad5cb;
+  --ink:#2c3136;
+  --ink2:#575e64;
+  --mute:#7f868c;
+  --line:rgba(44,49,54,.11);
+  --line2:rgba(44,49,54,.22);
+  --acc:#687c8a;
+  --acc-text:#4c606e;
+  --acc-ink:#f7f5f1;
+  --m-sage:#687c8a;
+  --m-blue:#798396;
+  --m-clay:#978577;
+  --m-ochre:#8b8f83;
+  --code-bg:#262a2e;
+  --code-ink:#e4e0d8;
+  --grain-op:.045;
   --grain-blend:multiply;
-  --gl0:#ece8e1;
-  --gl1:#dfd9ce;
-  --gl2:#9ab0a6;
-  --gl3:#c8aaa0;
+  --gl0:#eeebe5;
+  --gl1:#dcd7ce;
+  --gl2:#adbac4;
+  --gl3:#687c8a;
 }
 [data-theme='dark']{
   color-scheme: dark;
-  --bg:#222625;
-  --bg2:#2a2f2d;
-  --bg3:#343a38;
-  --ink:#e2ddd3;
-  --ink2:#aeb4ae;
-  --mute:#858c86;
-  --line:rgba(226,221,211,.11);
-  --line2:rgba(226,221,211,.22);
-  --acc:#889e94;
-  --acc-text:#a3b8ae;
-  --acc-ink:#1d2120;
-  --m-sage:#889e94;
-  --m-blue:#8b9ead;
-  --m-clay:#be9487;
-  --m-ochre:#baa589;
-  --code-bg:#1b1e1d;
-  --code-ink:#e2ddd3;
-  --grain-op:.05;
+  --bg:#1e2124;
+  --bg2:#262a2e;
+  --bg3:#30353a;
+  --ink:#e5e1d9;
+  --ink2:#aeb4ba;
+  --mute:#80878e;
+  --line:rgba(229,225,217,.11);
+  --line2:rgba(229,225,217,.22);
+  --acc:#8ca0ae;
+  --acc-text:#a7bac7;
+  --acc-ink:#1a1d20;
+  --m-sage:#8ca0ae;
+  --m-blue:#98a2b6;
+  --m-clay:#b3a192;
+  --m-ochre:#9fa498;
+  --code-bg:#181b1e;
+  --code-ink:#e5e1d9;
+  --grain-op:.04;
   --grain-blend:normal;
-  --gl0:#222625;
-  --gl1:#2d3331;
-  --gl2:#586b63;
-  --gl3:#8d736b;
+  --gl0:#1e2124;
+  --gl1:#2b3137;
+  --gl2:#506270;
+  --gl3:#9cb0be;
 }
 
 :root{
@@ -508,7 +508,7 @@ body[data-page='home'] .clock{display:none}
   animation:mottoIn 1.4s var(--out) calc(160ms + var(--k,0)*100ms) forwards;
 }
 .motto-verse .verse-mark{
-  color:var(--m-clay);
+  color:var(--ink2);
   letter-spacing:0;
   margin-left:-.12em;
 }

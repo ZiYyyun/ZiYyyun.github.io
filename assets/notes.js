@@ -383,22 +383,22 @@
     var ctx = canvas.getContext('2d');
     var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var W = 1, H = 1, dpr = 1;
-    var inkRgb = [50, 54, 52];
+    var inkRgb = [44, 49, 54];
     var huesRgb = [
-      [114, 136, 126],
-      [122, 141, 155],
-      [176, 131, 118],
-      [168, 148, 120]
+      [104, 124, 138],
+      [121, 131, 150],
+      [151, 133, 119],
+      [139, 143, 131]
     ];
 
     function syncThemeColors() {
       var cs = getComputedStyle(document.documentElement);
-      inkRgb = parseColorRgb(cs.getPropertyValue('--ink'), [50, 54, 52]);
+      inkRgb = parseColorRgb(cs.getPropertyValue('--ink'), [44, 49, 54]);
       huesRgb = [
-        parseColorRgb(cs.getPropertyValue('--m-sage'), [114, 136, 126]),
-        parseColorRgb(cs.getPropertyValue('--m-blue'), [122, 141, 155]),
-        parseColorRgb(cs.getPropertyValue('--m-clay'), [176, 131, 118]),
-        parseColorRgb(cs.getPropertyValue('--m-ochre'), [168, 148, 120])
+        parseColorRgb(cs.getPropertyValue('--m-sage'), [104, 124, 138]),
+        parseColorRgb(cs.getPropertyValue('--m-blue'), [121, 131, 150]),
+        parseColorRgb(cs.getPropertyValue('--m-clay'), [151, 133, 119]),
+        parseColorRgb(cs.getPropertyValue('--m-ochre'), [139, 143, 131])
       ];
     }
     syncThemeColors();
