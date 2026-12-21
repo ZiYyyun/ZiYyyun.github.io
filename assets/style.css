@@ -233,6 +233,7 @@ main{display:block}
 
 /* ---------- WebGL dither canvas ---------- */
 .gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;z-index:0}
+.gl[data-tiedye]{image-rendering:auto}
 .gl-fallback .gl{display:none}
 
 /* ---------- hero ---------- */

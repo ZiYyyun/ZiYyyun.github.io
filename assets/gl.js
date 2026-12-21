@@ -1,7 +1,6 @@
-/* ziyun/notes — dithered ember field (WebGL1)
-   Renders flowing domain-warped noise, quantised to a 4-colour palette with an
-   8x8 Bayer matrix. Optional text is rasterised into a texture and glows
-   brighter than the background; the mouse bends the field, clicks send ripples. */
+/* ziyun/notes — WebGL1 field (dynamic shibori tie-dye & dithered modes)
+   Supports smooth full-res organic tie-dye diffusion (data-tiedye) as well as
+   Bayer-dithered typography fields on subpages. Mouse stirs the dye; clicks bloom. */
 (function () {
   'use strict';
 
@@ -9,13 +8,14 @@
   var FRAG = [
     'precision highp float;',
     'uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uMouseA;',
-    'uniform float uIntro;uniform float uScroll;uniform float uFade;uniform float uBg;uniform float uHasText;uniform float uEclipse;',
+    'uniform float uIntro;uniform float uScroll;uniform float uFade;uniform float uBg;uniform float uHasText;uniform float uEclipse;uniform float uTieDye;',
     'uniform vec3 uC0;uniform vec3 uC1;uniform vec3 uC2;uniform vec3 uC3;',
     'uniform vec4 uClick;uniform sampler2D uText;',
     'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
     ' return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}',
     'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return v;}',
+    'float fbm4(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.07+vec2(11.3,7.7);a*=.5;}return v;}',
     'float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}',
     'float b4(vec2 a){return b2(.5*a)*.25+b2(a);}',
     'float b8(vec2 a){return b4(.5*a)*.25+b2(a);}',
@@ -25,11 +25,33 @@
     ' vec2 m=vec2((uMouse.x-.5)*asp,uMouse.y-.5);',
     ' float dm=length(p-m);float g=exp(-dm*dm*8.)*uMouseA;',
     ' float rip=0.;',
-    ' if(uClick.w>.5){vec2 c=vec2((uClick.x-.5)*asp,uClick.y-.5);float age=t-uClick.z;float r=age*.85;',
-    '   rip=exp(-pow((length(p-c)-r)*13.,2.))*exp(-age*1.5);}',
+    ' if(uClick.w>.5){vec2 c=vec2((uClick.x-.5)*asp,uClick.y-.5);float age=t-uClick.z;float r=age*.65;',
+    '   rip=exp(-pow((length(p-c)-r)*9.,2.))*exp(-age*1.35);}',
     ' vec2 q=p*2.3+(p-m)*g*.9;q.y+=uScroll*.5;',
-    ' float w1=fbm(q+vec2(t*.055,-t*.04));',
-    ' float w2=fbm(q*1.45+w1*2.5+vec2(-t*.04,t*.065));',
+    ' float w1=fbm(q+vec2(t*.05,-t*.035));',
+    ' float w2=fbm(q*1.45+w1*2.4+vec2(-t*.038,t*.055));',
+    ' if(uTieDye>.5){',
+    '   vec2 ep=asp>1.?vec2(p.x*.72,p.y*1.04):vec2(p.x/max(.54,asp*1.36),p.y*1.12);',
+    '   float r0=length(ep);',
+    '   float ang=atan(ep.y,ep.x);',
+    '   float fib=fbm4(q*4.4+vec2(w2*2.2,-w1*1.9));',
+    '   float pleat=.5+.5*sin(ang*7.+w1*3.4+t*.09);',
+    '   float fineP=.5+.5*sin(ang*17.-w2*4.2-t*.06);',
+    '   float rd=r0+(w1-.5)*.14+(w2-.5)*.095+(pleat-.5)*.048+(fib-.5)*.036;',
+    '   float core=smoothstep(.23,.40,rd);',
+    '   float vein=exp(-pow((rd-.55)*24.,2.))*(.32+.48*fineP);',
+    '   float wash=clamp(core*(.74+.32*w2+.14*pleat)-vein*.40+g*.22*smoothstep(.12,.28,r0)+rip*.44,0.,1.);',
+    '   float bloom=smoothstep(.42,.72,rd)*smoothstep(.30,.78,w2*.72+pleat*.22+fib*.16)*(1.-vein*.55);',
+    '   bloom=clamp(bloom+g*.20*core+rip*.42,0.,.92);',
+    '   float introM=smoothstep(0.,.7,uIntro*1.22-(.65-min(r0,.65))*.55);',
+    '   wash*=introM;bloom*=introM;',
+    '   vec3 midDye=mix(uC1,uC2,clamp(w1*.65+fineP*.35,0.,1.));',
+    '   vec3 col=mix(uC0,midDye,wash);',
+    '   col=mix(col,uC3,bloom);',
+    '   float weave=(sin(frag.x*.9)*sin(frag.y*.9))*.006+(hash(frag*.5)-.5)*.010;',
+    '   gl_FragColor=vec4(clamp(col+weave,0.,1.),1.);',
+    '   return;',
+    ' }',
     ' float f=smoothstep(.12,.92,w2);',
     ' float v=0.;',
     ' if(uEclipse>.5){',
@@ -104,6 +126,7 @@
     this.maxH = parseFloat(canvas.getAttribute('data-maxh')) || 0.62;
     this.fade = canvas.hasAttribute('data-fade') ? 1 : 0;
     this.eclipse = canvas.hasAttribute('data-eclipse') ? 1 : 0;
+    this.tiedye = canvas.hasAttribute('data-tiedye') ? 1 : 0;
     this.bgLevel = parseFloat(canvas.getAttribute('data-bg') || '1');
     this.cell = parseFloat(canvas.getAttribute('data-cell')) || 0;
     this.align = canvas.getAttribute('data-align') || 'bottom';
@@ -139,7 +162,7 @@
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     this.u = {};
-    ['uRes', 'uTime', 'uMouse', 'uMouseA', 'uIntro', 'uScroll', 'uFade', 'uBg', 'uHasText', 'uEclipse', 'uC0', 'uC1', 'uC2', 'uC3', 'uClick', 'uText']
+    ['uRes', 'uTime', 'uMouse', 'uMouseA', 'uIntro', 'uScroll', 'uFade', 'uBg', 'uHasText', 'uEclipse', 'uTieDye', 'uC0', 'uC1', 'uC2', 'uC3', 'uClick', 'uText']
       .forEach(function (n) { self.u[n] = gl.getUniformLocation(prog, n); });
 
     if (this.textCanvas) {
@@ -235,8 +258,16 @@
     if (this.failed) return;
     var rect = this.host.getBoundingClientRect();
     var cw = Math.max(1, rect.width), ch = Math.max(1, rect.height);
-    var cell = this.cell || (cw < 700 ? 3 : 4);
-    var w = Math.max(2, Math.ceil(cw / cell)), h = Math.max(2, Math.ceil(ch / cell));
+    var w, h;
+    if (this.tiedye) {
+      var scale = Math.min(1.5, window.devicePixelRatio || 1);
+      w = Math.max(2, Math.ceil(cw * scale));
+      h = Math.max(2, Math.ceil(ch * scale));
+    } else {
+      var cell = this.cell || (cw < 700 ? 3 : 4);
+      w = Math.max(2, Math.ceil(cw / cell));
+      h = Math.max(2, Math.ceil(ch / cell));
+    }
     if (w === this.w && h === this.h) return;
     this.w = w; this.h = h;
     this.canvas.width = w; this.canvas.height = h;
@@ -245,6 +276,7 @@
     this.gl.uniform1f(this.u.uFade, this.fade);
     this.gl.uniform1f(this.u.uBg, this.bgLevel);
     this.gl.uniform1f(this.u.uEclipse, this.eclipse);
+    this.gl.uniform1f(this.u.uTieDye, this.tiedye);
     if (this.textCanvas) {
       this.drawText(w, h);
       this.gl.uniform1f(this.u.uHasText, 1);
