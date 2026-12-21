@@ -724,9 +724,9 @@ body[data-page='home'] .clock{display:none}
   height:clamp(540px,80svh,840px);
   overflow:hidden;isolation:isolate;
   border-bottom:1px solid var(--line);
-  /* 乳白 · 分裂互补组（主面为乳白/雾绡/霜华，底部收束浅紫藤萝占比三成以内） */
-  background:linear-gradient(180deg,var(--zh-stop-1) 0%,var(--zh-stop-2) 34%,var(--zh-stop-3) 76%,var(--zh-stop-4) 100%);
-  background:linear-gradient(180deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-2) 34%,var(--zh-stop-3) 76%,var(--zh-stop-4) 100%);
+  /* 乳白 · 分裂互补组（乳白占最大面积，雾绡/霜华次之，浅紫藤萝轻收束） */
+  background:linear-gradient(180deg,var(--zh-stop-1) 0%,var(--zh-stop-2) 18%,var(--zh-stop-2) 66%,var(--zh-stop-3) 86%,var(--zh-stop-4) 100%);
+  background:linear-gradient(180deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-2) 18%,var(--zh-stop-2) 66%,var(--zh-stop-3) 86%,var(--zh-stop-4) 100%);
 }
 [data-theme='dark'] .cosmos-stage{
   background:
