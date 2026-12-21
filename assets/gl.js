@@ -39,7 +39,7 @@
     '   float mist=f*.26*smoothstep(.28,.45,rad)*(1.-smoothstep(.54,.94,rad));',
     '   float coreMask=smoothstep(.25,.37,rad);',
     '   float edgeSafe=smoothstep(.05,.16,uv.y)*(1.-smoothstep(.84,.95,uv.y));',
-    '   v=(ring*(.58+f*.42)+mist+g*.24*smoothstep(.16,.3,rad)+rip*.46)*coreMask*edgeSafe;',
+    '   v=(ring*(.66+f*.46)+mist+g*.26*smoothstep(.16,.3,rad)+rip*.52)*coreMask*edgeSafe;',
     '   v*=smoothstep(0.,.65,uIntro*1.25-rad*.35);',
     ' }else{',
     '   float txt=0.;if(uHasText>.5){txt=texture2D(uText,uv).r;}',

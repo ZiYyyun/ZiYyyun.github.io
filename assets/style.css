@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ziyun / notes — "ember signal" design system
-   Dithered shader hero · giant type · ink + vermilion
+   ziyun / notes — 乳白 · 分裂互补组 (Chinese Traditional Split-Complementary)
+   雾绡 #CDE8F9 · 乳白 #F9F4DC · 霜华 #D0E7F9 · 浅紫藤萝 #D1B3FF
    ========================================================================== */
 
 @font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/BricolageGrotesque-normal-200_800.woff2) format('woff2');}
@@ -9,58 +9,87 @@
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/JetBrainsMono-var.woff2) format('woff2');}
 @font-face{font-family:'Noto Serif SC Motto';font-style:normal;font-weight:200 700;font-display:swap;src:url(fonts/NotoSerifSC-motto.woff2) format('woff2');}
 
+/* 乳白 · 分裂互补组 */
+:root {
+  --zh-stop-1: #CDE8F9; /* 起点 · 0% · 雾绡 wù xiāo · 冷 · rgb(205, 232, 249) · oklch(0.917 0.037 235.5) · cmyk(18%, 7%, 0%, 2%) */
+  --zh-stop-2: #F9F4DC; /* 本色 · 33% · 乳白 rǔ bái · 暖 · rgb(249, 244, 220) · oklch(0.965 0.032 97.3) · cmyk(0%, 2%, 12%, 2%) */
+  --zh-stop-3: #D0E7F9; /* 分裂互补 · 67% · 霜华 shuāng huá · 冷 · rgb(208, 231, 249) · oklch(0.917 0.035 241.5) · cmyk(16%, 7%, 0%, 2%) */
+  --zh-stop-4: #D1B3FF; /* 收束 · 100% · 浅紫藤萝 qiǎn zǐ téng luó · 冷 · rgb(209, 179, 255) · oklch(0.819 0.109 302.2) · cmyk(18%, 30%, 0%, 0%) */
+}
+
+.zh-gradient {
+  background: linear-gradient(180deg, var(--zh-stop-1) 0%, var(--zh-stop-2) 33%, var(--zh-stop-3) 67%, var(--zh-stop-4) 100%);
+  background: linear-gradient(180deg in oklab, var(--zh-stop-1) 0%, var(--zh-stop-2) 33%, var(--zh-stop-3) 67%, var(--zh-stop-4) 100%);
+}
+.zh-gradient-pair-1 { /* 雾绡 到 浅紫藤萝 */
+  background: linear-gradient(90deg, var(--zh-stop-1) 0%, var(--zh-stop-4) 100%);
+  background: linear-gradient(90deg in oklab, var(--zh-stop-1) 0%, var(--zh-stop-4) 100%);
+}
+.zh-gradient-pair-2 { /* 乳白 到 霜华 */
+  background: linear-gradient(90deg, var(--zh-stop-2) 0%, var(--zh-stop-3) 100%);
+  background: linear-gradient(90deg in oklab, var(--zh-stop-2) 0%, var(--zh-stop-3) 100%);
+}
+.zh-gradient-pair-3 { /* 浅紫藤萝 到 霜华 */
+  background: linear-gradient(90deg, var(--zh-stop-4) 0%, var(--zh-stop-3) 100%);
+  background: linear-gradient(90deg in oklab, var(--zh-stop-4) 0%, var(--zh-stop-3) 100%);
+}
+.zh-gradient-pair-4 { /* 雾绡 到 乳白 */
+  background: linear-gradient(90deg, var(--zh-stop-1) 0%, var(--zh-stop-2) 100%);
+  background: linear-gradient(90deg in oklab, var(--zh-stop-1) 0%, var(--zh-stop-2) 100%);
+}
+
 :root,
 [data-theme='light']{
   color-scheme: light;
-  --bg:#eeebe5;
-  --bg2:#e5e1d9;
-  --bg3:#dad5cb;
-  --ink:#2c3136;
-  --ink2:#575e64;
-  --mute:#7f868c;
-  --line:rgba(44,49,54,.11);
-  --line2:rgba(44,49,54,.22);
-  --acc:#687c8a;
-  --acc-text:#4c606e;
-  --acc-ink:#f7f5f1;
-  --m-sage:#687c8a;
-  --m-blue:#798396;
-  --m-clay:#978577;
-  --m-ochre:#8b8f83;
-  --code-bg:#262a2e;
-  --code-ink:#e4e0d8;
-  --grain-op:.045;
+  --bg:#F9F4DC;          /* 乳白 rǔ bái · 主底 */
+  --bg2:#F3F5EC;         /* 乳白融雾绡 · 次表面 */
+  --bg3:#E4F2FC;         /* 雾绡淡晕 · 辅表面 */
+  --ink:#171A21;         /* 玄墨 · AAA 主文字 */
+  --ink2:#424957;        /* 黛灰 · 次文字 */
+  --mute:#697284;        /* 远山灰 · 元信息 */
+  --line:rgba(23,26,33,.10);
+  --line2:rgba(23,26,33,.20);
+  --acc:#D1B3FF;         /* 浅紫藤萝 qiǎn zǐ téng luó · 收束强调 */
+  --acc-text:#6B46B8;    /* 深紫藤 · 浅底高对比文字 */
+  --acc-ink:#171A21;     /* 浅紫藤萝上黑字 11.6:1 AAA */
+  --m-sage:#589CD1;      /* 雾绡映深 · 粒子/连线 */
+  --m-blue:#4D8AC4;      /* 霜华映深 · 粒子/连线 */
+  --m-clay:#8A5ED6;      /* 浅紫藤萝映深 · 印章/点缀 */
+  --m-ochre:#B59B56;     /* 乳白金砂 · 暖调点缀 */
+  --code-bg:#191D26;
+  --code-ink:#F9F4DC;    /* 乳白 */
+  --grain-op:.025;
   --grain-blend:multiply;
-  --gl0:#eeebe5;
-  --gl1:#dcd7ce;
-  --gl2:#adbac4;
-  --gl3:#687c8a;
+  --gl0:#F9F4DC;         /* 乳白 rǔ bái · 70%+ 主面 */
+  --gl1:#CDE8F9;         /* 雾绡 wù xiāo */
+  --gl2:#D0E7F9;         /* 霜华 shuāng huá */
+  --gl3:#D1B3FF;         /* 浅紫藤萝 qiǎn zǐ téng luó · <30% 收束 */
 }
 [data-theme='dark']{
   color-scheme: dark;
-  --bg:#1e2124;
-  --bg2:#262a2e;
-  --bg3:#30353a;
-  --ink:#e5e1d9;
-  --ink2:#aeb4ba;
-  --mute:#80878e;
-  --line:rgba(229,225,217,.11);
-  --line2:rgba(229,225,217,.22);
-  --acc:#8ca0ae;
-  --acc-text:#a7bac7;
-  --acc-ink:#1a1d20;
-  --m-sage:#8ca0ae;
-  --m-blue:#98a2b6;
-  --m-clay:#b3a192;
-  --m-ochre:#9fa498;
-  --code-bg:#181b1e;
-  --code-ink:#e5e1d9;
-  --grain-op:.04;
+  --bg:#131622;
+  --bg2:#1B2030;
+  --bg3:#242B40;
+  --ink:#F9F4DC;         /* 乳白 rǔ bái */
+  --ink2:#CDE8F9;        /* 雾绡 wù xiāo */
+  --mute:#9AA8C2;
+  --line:rgba(205,232,249,.13);
+  --line2:rgba(205,232,249,.26);
+  --acc:#D1B3FF;         /* 浅紫藤萝 qiǎn zǐ téng luó */
+  --acc-text:#D1B3FF;    /* 浅紫藤萝 */
+  --acc-ink:#131622;
+  --m-sage:#CDE8F9;      /* 雾绡 */
+  --m-blue:#D0E7F9;      /* 霜华 */
+  --m-clay:#D1B3FF;      /* 浅紫藤萝 */
+  --m-ochre:#F9F4DC;     /* 乳白 */
+  --code-bg:#0E111B;
+  --code-ink:#F9F4DC;
+  --grain-op:.03;
   --grain-blend:normal;
-  --gl0:#1e2124;
-  --gl1:#2b3137;
-  --gl2:#506270;
-  --gl3:#9cb0be;
+  --gl0:#131622;
+  --gl1:#222A42;
+  --gl2:#465C84;         /* 雾绡/霜华暗影 */
+  --gl3:#D1B3FF;         /* 浅紫藤萝 */
 }
 
 :root{
@@ -108,7 +137,10 @@ ul,ol{list-style:none}
 
 /* ---------- page transition curtain + loader ---------- */
 .curtain{
-  position:fixed;inset:0;z-index:120;background:var(--acc);color:var(--acc-ink);
+  position:fixed;inset:0;z-index:120;
+  background:linear-gradient(180deg,var(--zh-stop-1) 0%,var(--zh-stop-2) 33%,var(--zh-stop-3) 67%,var(--zh-stop-4) 100%);
+  background:linear-gradient(180deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-2) 33%,var(--zh-stop-3) 67%,var(--zh-stop-4) 100%);
+  color:#171A21;
   display:flex;align-items:flex-end;justify-content:space-between;padding:var(--pad);
   transform:translateY(101%);pointer-events:none;will-change:transform;
   font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
@@ -161,7 +193,9 @@ html.menu-open .site-header{transform:none;background:transparent;-webkit-backdr
 .brand{display:inline-flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-.03em;position:relative;z-index:3}
 .brand-mark{
   width:34px;height:34px;display:grid;place-items:center;border-radius:9px;
-  background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:19px;line-height:1;
+  background:linear-gradient(135deg,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+  background:linear-gradient(135deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+  color:#171A21;font-weight:800;font-size:19px;line-height:1;
   transition:transform .6s var(--out),border-radius .6s var(--out);
 }
 .brand:hover .brand-mark{transform:rotate(90deg);border-radius:50%}
@@ -459,15 +493,15 @@ html:not(.js) .reveal{opacity:1;transform:none}
 .skeleton-line.tall{height:34px}
 .w40{width:40%}.w50{width:50%}.w70{width:70%}.w90{width:90%}.w100{width:100%}
 
-/* hljs — Morandi syntax tokens */
+/* hljs — 乳白 · 分裂互补组 syntax tokens */
 .hljs{color:var(--code-ink)}
-.hljs-comment,.hljs-quote{color:#868c87;font-style:italic}
-.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-section,.hljs-doctag,.hljs-name,.hljs-strong{color:#c99b8e}
-.hljs-string,.hljs-regexp,.hljs-attribute,.hljs-symbol,.hljs-bullet,.hljs-addition,.hljs-meta .hljs-string{color:#9eb59c}
-.hljs-number,.hljs-meta,.hljs-built_in,.hljs-builtin-name,.hljs-type,.hljs-template-tag,.hljs-template-variable,.hljs-selector-id,.hljs-selector-class{color:#cbb594}
-.hljs-title,.hljs-title.function_,.hljs-function .hljs-title,.hljs-class .hljs-title,.hljs-variable.language_{color:#9ab2c2}
-.hljs-variable,.hljs-params,.hljs-property,.hljs-attr{color:#e2ddd3}
-.hljs-deletion{color:#c98d88}
+.hljs-comment,.hljs-quote{color:#8692A8;font-style:italic}
+.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-section,.hljs-doctag,.hljs-name,.hljs-strong{color:#D1B3FF} /* 浅紫藤萝 */
+.hljs-string,.hljs-regexp,.hljs-attribute,.hljs-symbol,.hljs-bullet,.hljs-addition,.hljs-meta .hljs-string{color:#CDE8F9} /* 雾绡 */
+.hljs-number,.hljs-meta,.hljs-built_in,.hljs-builtin-name,.hljs-type,.hljs-template-tag,.hljs-template-variable,.hljs-selector-id,.hljs-selector-class{color:#F9F4DC} /* 乳白 */
+.hljs-title,.hljs-title.function_,.hljs-function .hljs-title,.hljs-class .hljs-title,.hljs-variable.language_{color:#D0E7F9} /* 霜华 */
+.hljs-variable,.hljs-params,.hljs-property,.hljs-attr{color:#EAEFF7}
+.hljs-deletion{color:#F5A3B7}
 .hljs-emphasis{font-style:italic}
 .hljs-link{text-decoration:underline}
 
@@ -518,9 +552,9 @@ body[data-page='home'] .clock{display:none}
   font-size:clamp(11px,.19em,16px);
   line-height:1.18;letter-spacing:0;
   padding:.34em .36em;margin-left:.6em;
-  border:1px solid var(--m-clay);border-radius:3px;
-  color:var(--m-clay);
-  background:color-mix(in srgb,var(--m-clay) 10%,var(--bg));
+  border:1px solid var(--acc-text);border-radius:3px;
+  color:var(--acc-text);
+  background:color-mix(in srgb,var(--zh-stop-4) 24%,var(--bg));
   opacity:0;transform:translateY(8px);
   animation:sealIn 1.1s var(--out) 1.2s forwards;
 }
@@ -552,7 +586,7 @@ body[data-page='home'] .clock{display:none}
   display:inline-flex;align-items:center;gap:11px;
   padding:11px 20px;border-radius:999px;
   border:1px solid var(--line2);
-  background:color-mix(in srgb,var(--bg) 72%,transparent);
+  background:color-mix(in srgb,var(--bg) 76%,rgba(255,255,255,.5));
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
   color:var(--ink);
@@ -560,14 +594,18 @@ body[data-page='home'] .clock{display:none}
 }
 .portal-dot{
   width:6px;height:6px;border-radius:50%;
-  background:var(--acc);
+  background:var(--acc-text);
   transition:background-color .3s;
 }
 .portal-count{color:var(--mute);font-variant-numeric:tabular-nums;transition:color .3s}
 .portal-arrow{font-size:13px;line-height:1;transition:transform .45s var(--out)}
-.portal-link:hover{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-.portal-link:hover .portal-dot{background:var(--acc-ink)}
-.portal-link:hover .portal-count{color:var(--acc-ink)}
+.portal-link:hover{
+  background:linear-gradient(90deg,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+  background:linear-gradient(90deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+  border-color:var(--zh-stop-4);color:#171A21;
+}
+.portal-link:hover .portal-dot{background:#171A21}
+.portal-link:hover .portal-count{color:#171A21}
 .portal-link:hover .portal-arrow{transform:translate(3px,-3px)}
 
 /* ---------- floating particle dynamic tag cosmos (notes) ---------- */
@@ -576,9 +614,14 @@ body[data-page='home'] .clock{display:none}
   height:clamp(540px,80svh,840px);
   overflow:hidden;isolation:isolate;
   border-bottom:1px solid var(--line);
+  /* 乳白 · 分裂互补组（主面为乳白/雾绡/霜华，底部收束浅紫藤萝占比三成以内） */
+  background:linear-gradient(180deg,var(--zh-stop-1) 0%,var(--zh-stop-2) 34%,var(--zh-stop-3) 76%,var(--zh-stop-4) 100%);
+  background:linear-gradient(180deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-2) 34%,var(--zh-stop-3) 76%,var(--zh-stop-4) 100%);
+}
+[data-theme='dark'] .cosmos-stage{
   background:
-    radial-gradient(ellipse 58% 50% at 32% 48%,color-mix(in srgb,var(--m-sage) 13%,transparent),transparent 72%),
-    radial-gradient(ellipse 52% 46% at 70% 56%,color-mix(in srgb,var(--m-clay) 11%,transparent),transparent 72%),
+    radial-gradient(ellipse 60% 50% at 28% 44%,rgba(205,232,249,.12),transparent 72%),
+    radial-gradient(ellipse 46% 42% at 74% 62%,rgba(209,179,255,.16),transparent 72%),
     var(--bg);
 }
 .cosmos-canvas{
@@ -603,12 +646,13 @@ body[data-page='home'] .clock{display:none}
   display:inline-flex;align-items:center;gap:8px;
   padding:9px 17px;border-radius:999px;
   border:1px solid var(--line2);
-  background:color-mix(in srgb,var(--bg) 74%,transparent);
+  background:rgba(249,244,220,.78);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ink2);
+  color:var(--ink);
   transition:background-color .3s,color .3s,border-color .3s,transform .4s var(--out);
 }
+[data-theme='dark'] .cosmos-all-btn{background:color-mix(in srgb,var(--bg) 74%,transparent);color:var(--ink2)}
 .cosmos-all-btn i{font-style:normal;transition:transform .4s var(--out)}
 .cosmos-all-btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .cosmos-all-btn:hover i{transform:translateY(3px)}
@@ -621,19 +665,23 @@ body[data-page='home'] .clock{display:none}
   display:inline-flex;align-items:center;gap:calc(8px * var(--ms));
   padding:calc(8px * var(--ms)) calc(15px * var(--ms));
   border-radius:999px;
-  border:1px solid color-mix(in srgb,var(--mc) 34%,var(--line2));
-  background:color-mix(in srgb,var(--mc) 10%,color-mix(in srgb,var(--bg2) 82%,transparent));
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(23,26,33,.15);
+  background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   color:var(--ink);
   white-space:nowrap;user-select:none;
   will-change:transform;
   opacity:0;
   transition:opacity .7s var(--out),background-color .3s,color .3s,border-color .3s,box-shadow .35s;
 }
+[data-theme='dark'] .tag-mote{
+  border-color:color-mix(in srgb,var(--mc) 32%,var(--line2));
+  background:color-mix(in srgb,var(--bg2) 82%,transparent);
+}
 .tag-mote[data-hue='1']{--mc:var(--m-blue)}
 .tag-mote[data-hue='2']{--mc:var(--m-clay)}
 .tag-mote[data-hue='3']{--mc:var(--m-ochre)}
-.tag-mote.ready{opacity:var(--alpha,.94)}
+.tag-mote.ready{opacity:var(--alpha,.96)}
 .mote-orb{
   position:relative;width:7px;height:7px;border-radius:50%;
   background:var(--mc);flex:none;
@@ -666,21 +714,45 @@ body[data-page='home'] .clock{display:none}
 .tag-mote:focus-visible,
 .tag-mote.is-active{
   opacity:1!important;z-index:6;
-  background:var(--mc);border-color:var(--mc);color:var(--acc-ink);
-  box-shadow:0 12px 30px color-mix(in srgb,var(--mc) 30%,transparent);
+  color:#171A21;border-color:rgba(23,26,33,.22);
+  box-shadow:0 12px 30px rgba(138,94,214,.22);
+  /* pair-1: 雾绡 到 浅紫藤萝 */
+  background:linear-gradient(90deg,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+  background:linear-gradient(90deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+}
+.tag-mote[data-hue='1']:hover,
+.tag-mote[data-hue='1']:focus-visible,
+.tag-mote[data-hue='1'].is-active{
+  /* pair-2: 乳白 到 霜华 */
+  background:linear-gradient(90deg,var(--zh-stop-2) 0%,var(--zh-stop-3) 100%);
+  background:linear-gradient(90deg in oklab,var(--zh-stop-2) 0%,var(--zh-stop-3) 100%);
+}
+.tag-mote[data-hue='2']:hover,
+.tag-mote[data-hue='2']:focus-visible,
+.tag-mote[data-hue='2'].is-active{
+  /* pair-3: 浅紫藤萝 到 霜华 */
+  background:linear-gradient(90deg,var(--zh-stop-4) 0%,var(--zh-stop-3) 100%);
+  background:linear-gradient(90deg in oklab,var(--zh-stop-4) 0%,var(--zh-stop-3) 100%);
+}
+.tag-mote[data-hue='3']:hover,
+.tag-mote[data-hue='3']:focus-visible,
+.tag-mote[data-hue='3'].is-active{
+  /* pair-4: 雾绡 到 乳白 */
+  background:linear-gradient(90deg,var(--zh-stop-1) 0%,var(--zh-stop-2) 100%);
+  background:linear-gradient(90deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-2) 100%);
 }
 .tag-mote:hover .mote-label em,
 .tag-mote:focus-visible .mote-label em,
 .tag-mote.is-active .mote-label em,
 .tag-mote:hover .mote-num,
 .tag-mote:focus-visible .mote-num,
-.tag-mote.is-active .mote-num{color:var(--acc-ink)}
+.tag-mote.is-active .mote-num{color:#171A21}
 .tag-mote:hover .mote-orb,
 .tag-mote:focus-visible .mote-orb,
-.tag-mote.is-active .mote-orb{background:var(--acc-ink)}
+.tag-mote.is-active .mote-orb{background:#171A21}
 .tag-mote:hover .mote-orb::after,
 .tag-mote:focus-visible .mote-orb::after,
-.tag-mote.is-active .mote-orb::after{border-color:var(--acc-ink)}
+.tag-mote.is-active .mote-orb::after{border-color:#171A21}
 
 .notes-deck{scroll-margin-top:78px}
 .notes-deck .toolbar{padding-bottom:clamp(24px,3.4vw,46px)}
@@ -692,11 +764,13 @@ body[data-page='home'] .clock{display:none}
 .active-tag-pill{
   display:inline-flex;align-items:center;gap:9px;
   padding:7px 15px;border-radius:999px;
-  background:var(--acc);color:var(--acc-ink);
+  background:linear-gradient(90deg,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+  background:linear-gradient(90deg in oklab,var(--zh-stop-1) 0%,var(--zh-stop-4) 100%);
+  color:#171A21;
   font-family:var(--mono);font-size:12px;letter-spacing:.08em;
   transition:background-color .3s,color .3s,transform .3s var(--out);
 }
-.active-tag-pill .pill-dot{width:6px;height:6px;border-radius:50%;background:var(--acc-ink)}
+.active-tag-pill .pill-dot{width:6px;height:6px;border-radius:50%;background:#171A21}
 .active-tag-pill b{font-weight:700}
 .active-tag-pill i{font-style:normal;font-size:15px;line-height:1}
 .active-tag-pill:hover{background:var(--ink);color:var(--bg);transform:translateY(-1px)}

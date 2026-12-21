@@ -15,9 +15,9 @@
   /* ---------- theme ---------- */
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
-    try { localStorage.setItem('ziyun-morandi-theme', theme); } catch (e) {}
+    try { localStorage.setItem('ziyun-zh-theme', theme); } catch (e) {}
     var meta = qs('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1e2124' : '#eeebe5');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#131622' : '#F9F4DC');
   }
   var toggle = qs('.theme-toggle');
   if (toggle) toggle.addEventListener('click', function () {
