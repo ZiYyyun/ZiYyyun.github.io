@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ziyun — 明道若昧，行道若退</title>
-<meta name="description" content="明道若昧，行道若退 · ziyun 的个人空间与笔记入口。">
+<title>ziyun — Bio &amp; Notes</title>
+<meta name="description" content="ziyun（紫云）的个人空间：嵌入式 Linux、STM32、NixOS、LVGL 与长期 Obsidian 笔记。">
 <meta name="theme-color" content="#F9F4DC">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23CDE8F9'/><stop offset='100%25' stop-color='%23D1B3FF'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='%23171A21' font-family='Arial,sans-serif'>z</text></svg>">
-<link rel="preload" href="assets/fonts/NotoSerifSC-motto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BricolageGrotesque-normal-200_800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261221">
+<link rel="preload" href="assets/fonts/NotoSerifSC-motto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=20261222">
 <script>
   (function () {
     var r = document.documentElement;
@@ -23,7 +23,7 @@
     } catch (e) {}
   })();
 </script>
-<noscript><style>.curtain{display:none!important}.motto-verse i,.motto-verse .verse-mark,.seal,.motto-sub{opacity:1!important;filter:none!important;transform:none!important}</style></noscript>
+<noscript><style>.curtain{display:none!important}.bio-kicker,.bio-head,.bio-desc,.bio-tag,.bio-links{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body data-page="home">
 <div class="grain" aria-hidden="true"></div>
@@ -44,23 +44,43 @@
 </header>
 
 <main>
-  <section class="sanctuary" aria-label="座右铭">
+  <section class="sanctuary" aria-label="个人简介">
     <canvas class="gl" data-gl data-eclipse data-cell="2" aria-hidden="true"></canvas>
 
-    <div class="motto-stage">
-      <h1 class="motto-verse" aria-label="明道若昧，行道若退">
-        <span class="verse-line" aria-hidden="true">
-          <i style="--k:0">明</i><i style="--k:1">道</i><i style="--k:2">若</i><i style="--k:3">昧</i><span class="verse-mark" style="--k:4">，</span>
-        </span>
-        <span class="verse-line verse-second" aria-hidden="true">
-          <i style="--k:5">行</i><i style="--k:6">道</i><i style="--k:7">若</i><i style="--k:8">退</i><span class="seal" title="紫云"><span>紫</span><span>云</span></span>
-        </span>
-      </h1>
-      <p class="motto-sub">The bright path seems dim; to walk it is to recede.</p>
+    <div class="motto-stage bio-stage">
+      <p class="bio-kicker">BIO · EMBEDDED &amp; DIGITAL GARDEN</p>
+
+      <div class="bio-head">
+        <h1 class="bio-name">ZiYyun</h1>
+        <span class="seal bio-seal" title="紫云"><span>紫</span><span>云</span></span>
+      </div>
+
+      <p class="bio-desc">长期笔记、代码实践、嵌入式系统、NixOS，和一点慢慢整理清楚的日常。</p>
+
+      <div class="bio-tags" aria-label="个人标签">
+        <a class="bio-tag" href="notes.html?tag=Linux" data-hue="0" data-title="Linux" style="--k:0"><i></i><em>#</em>嵌入式 Linux</a>
+        <a class="bio-tag" href="notes.html?tag=STM32" data-hue="1" data-title="STM32" style="--k:1"><i></i><em>#</em>STM32</a>
+        <a class="bio-tag" href="notes.html?tag=NixOS" data-hue="2" data-title="NixOS" style="--k:2"><i></i><em>#</em>NixOS</a>
+        <a class="bio-tag" href="notes.html?tag=NXP" data-hue="3" data-title="i.MX6ULL" style="--k:3"><i></i><em>#</em>i.MX6ULL</a>
+        <a class="bio-tag" href="notes.html?tag=esp32" data-hue="0" data-title="ESP32" style="--k:4"><i></i><em>#</em>ESP32</a>
+        <a class="bio-tag" href="notes.html?tag=LVGL" data-hue="1" data-title="LVGL" style="--k:5"><i></i><em>#</em>LVGL</a>
+        <a class="bio-tag" href="notes.html?tag=IC" data-hue="2" data-title="IC 驱动" style="--k:6"><i></i><em>#</em>IC 驱动</a>
+        <a class="bio-tag" href="about.html" data-hue="3" data-title="关于" style="--k:7"><i></i><em>#</em>Obsidian</a>
+      </div>
+
+      <div class="bio-links" aria-label="个人链接">
+        <a href="https://github.com/ZiYyyun" target="_blank" rel="noopener">GitHub ↗</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://t.me/ZiYyyun" target="_blank" rel="noopener">Telegram ↗</a>
+        <span aria-hidden="true">·</span>
+        <a href="#" data-mail="1583931339 [at] qq [dot] com">Email ↗</a>
+        <span aria-hidden="true">·</span>
+        <a href="about.html" data-title="关于">关于我 →</a>
+      </div>
     </div>
 
     <div class="sanctuary-foot">
-      <span class="sanctuary-sign">LAOZI · XLI</span>
+      <span class="sanctuary-sign">ZIYUN · BIO</span>
       <a class="portal-link" href="notes.html" data-title="文章" data-cursor="ENTER" data-magnetic>
         <span class="portal-dot" aria-hidden="true"></span>
         <span>进入笔记</span>
@@ -71,8 +91,8 @@
   </section>
 </main>
 
-<script src="assets/main.js?v=20261221"></script>
-<script src="assets/gl.js?v=20261221"></script>
-<script src="assets/notes.js?v=20261221"></script>
+<script src="assets/main.js?v=20261222"></script>
+<script src="assets/gl.js?v=20261222"></script>
+<script src="assets/notes.js?v=20261222"></script>
 </body>
 </html>
