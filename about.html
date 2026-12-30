@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#F9F4DC">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23CDE8F9'/><stop offset='100%25' stop-color='%23D1B3FF'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='%23171A21' font-family='Arial,sans-serif'>z</text></svg>">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-normal-200_800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261222">
+<link rel="stylesheet" href="assets/style.css?v=20261230">
 <script>
   (function () {
     var r = document.documentElement;
     r.classList.add('js');
     try {
       r.setAttribute('data-theme', localStorage.getItem('ziyun-zh-theme') || 'light');
-      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var nav = sessionStorage.getItem('ziyun-nav');
-      if (nav) { r.classList.add('enter'); sessionStorage.removeItem('ziyun-nav'); }
-      else if (!rm && /\/(index\.html)?$/.test(location.pathname) && !sessionStorage.getItem('ziyun-booted')) r.classList.add('booting');
+      if (sessionStorage.getItem('ziyun-nav')) {
+        r.classList.add('enter');
+        sessionStorage.removeItem('ziyun-nav');
+      }
     } catch (e) {}
   })();
 </script>
@@ -48,16 +48,26 @@
 <main>
 
   <section class="page-hero" aria-label="标题">
-    <canvas class="gl" data-gl data-text="ABOUT" data-text-portrait="AB|OUT" data-maxh=".56" aria-hidden="true"></canvas>
+    <canvas class="gl" data-gl data-tiedye data-fade aria-hidden="true"></canvas>
     <div class="hero-ui">
-      <p class="hero-lede"><em>你好，我是 ziyun。</em><br>一个在电子与嵌入式方向慢慢往前走的人。</p>
+      <div class="about-hero-inner">
+        <span class="label"><b>03</b> · ABOUT</span>
+        <div class="about-hero-head">
+          <h1>关于 ZiYyun</h1>
+          <span class="seal bio-seal" title="紫云"><span>紫</span><span>云</span></span>
+        </div>
+        <p class="hero-lede">一个在电子与嵌入式方向慢慢往前走的人。</p>
+      </div>
     </div>
-    <h1 class="hero-word">关于 ziyun</h1>
   </section>
 
   <div class="wrap about-grid">
     <aside class="about-side">
-      <div class="monogram reveal" aria-hidden="true"><canvas class="gl" data-gl data-text="Z" data-maxh=".78" data-align="center" data-cell="3"></canvas></div>
+      <div class="monogram" aria-hidden="true">
+        <canvas class="gl" data-gl data-tiedye aria-hidden="true"></canvas>
+        <span class="monogram-glyph">Z</span>
+        <span class="seal monogram-seal" title="紫云"><span>紫</span><span>云</span></span>
+      </div>
       <nav class="index-list reveal" aria-label="本页目录">
         <a href="#why"><span>为什么写</span></a>
         <a href="#what"><span>我写什么</span></a>
@@ -67,7 +77,7 @@
     </aside>
 
     <div>
-      <p class="lead-text" data-split>在这里写下学到的知识、踩过的坑，以及一些<em>还没想清楚</em>的思考。</p>
+      <p class="lead-text" data-split>在这里写下学到的知识、踩过的坑，<br>以及一些<em>还没想清楚</em>的思考。</p>
       <div class="prose">
         <h2 id="why">为什么写这个博客</h2>
         <p>最初只是为了复习。课本上的图看懂了，一合上就忘；动手写一遍、讲一遍，记忆才真正留下来。后来发现，写作还有一个更重要的作用：<strong>它逼你承认自己哪里没懂。</strong></p>
@@ -84,12 +94,12 @@
 
         <h2 id="how">这个站点</h2>
         <p>站点是手写的静态页面，没有数据库，也不需要服务器常驻。列表来自一份自动生成的索引，文章正文则实时从 <a href="https://github.com/ZiYyyun/ZiYyun-ObsidianUnivrse" target="_blank" rel="noopener">ZiYyun-ObsidianUnivrse</a> 仓库读取并渲染，图片同样直接从仓库加载。</p>
-        <p>首页那片会流动的像素，是一段几十行的 WebGL 着色器：噪声场经过 8×8 Bayer 矩阵抖动成四种颜色——没有图片，没有视频。移动鼠标会扰动它，点击会激起涟漪。</p>
+        <p>配色采用中国传统色「乳白 · 分裂互补组」——以乳白 <code>#F9F4DC</code> 为主底，雾绡 <code>#CDE8F9</code> 与霜华 <code>#D0E7F9</code> 为辅，浅紫藤萝 <code>#D1B3FF</code> 轻收束。页面背景是一段平滑流动的 WebGL 动态扎染着色器（移动鼠标可扰动染液，点击泛起晕纹），文章页则由浮动粒子标签星群驱动。</p>
         <p>这样做的好处是：写作和发布是分离的。更新笔记只需要推送 Obsidian 仓库，博客页面不需要重新生成文章 HTML；样式与内容各管各的。</p>
 
         <h2 id="contact">联系我</h2>
         <p>如果你发现文中有错误，或者想讨论某个问题，欢迎通过邮件交流。我通常会在一周内回复。</p>
-        <p><a href="#" data-mail="hello [at] ziyun [dot] dev" style="font-family:var(--mono);font-size:.9em">hello [at] ziyun [dot] dev</a></p>
+        <p><a href="#" data-mail="1583931339 [at] qq [dot] com" style="font-family:var(--mono);font-size:.9em">1583931339 [at] qq [dot] com</a></p>
       </div>
 
       <ul class="facts reveal">
@@ -107,12 +117,14 @@
 <footer class="site-footer">
   <div class="foot-top">
     <p class="foot-lede" data-split>发现了错误，<br>或者只是想<em>聊聊</em>？</p>
-    <a class="foot-mail" href="#" data-mail="hello [at] ziyun [dot] dev" data-cursor="MAIL">hello [at] ziyun [dot] dev ↗</a>
+    <a class="foot-mail" href="#" data-mail="1583931339 [at] qq [dot] com" data-cursor="MAIL">1583931339 [at] qq [dot] com ↗</a>
   </div>
   <nav class="foot-links" aria-label="页脚导航">
     <a href="index.html">首页</a>
     <a href="notes.html">全部笔记</a>
     <a href="about.html">关于</a>
+    <a href="https://github.com/ZiYyyun" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://t.me/ZiYyyun" target="_blank" rel="noopener">Telegram ↗</a>
     <a href="https://github.com/ZiYyyun/ZiYyun-ObsidianUnivrse" target="_blank" rel="noopener">笔记仓库 ↗</a>
     <a class="to-top" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到顶部 ↑</a>
   </nav>
@@ -123,8 +135,8 @@
   </div>
 </footer>
 
-<script src="assets/main.js?v=20261222"></script>
-<script src="assets/gl.js?v=20261222"></script>
-<script src="assets/notes.js?v=20261222"></script>
+<script src="assets/main.js?v=20261230"></script>
+<script src="assets/gl.js?v=20261230"></script>
+<script src="assets/notes.js?v=20261230"></script>
 </body>
 </html>

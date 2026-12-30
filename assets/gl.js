@@ -45,6 +45,7 @@
     '   bloom=clamp(bloom+g*.16*core+rip*.38,0.,.88);',
     '   float introM=smoothstep(0.,.7,uIntro*1.22-(.72-min(r0,.72))*.50);',
     '   wash*=introM;bloom*=introM;',
+    '   if(uFade>.5){float fm=smoothstep(.0,.42,uv.y);wash*=fm;bloom*=fm;}',
     '   vec3 midDye=mix(uC1,uC2,clamp(w1*.65+fineP*.35,0.,1.));',
     '   vec3 col=mix(uC0,midDye,wash);',
     '   col=mix(col,uC3,bloom);',
