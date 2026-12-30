@@ -504,6 +504,276 @@
     a.setAttribute('href', 'mailto:' + addr);
   });
 
+  /* ---------- toast ---------- */
+  var toastEl = null;
+  var toastTimer = null;
+  function toast(message) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'ziyun-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = String(message || '');
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('on');
+    }, 1800);
+  }
+
+  /* ---------- global quick search (Cmd+K / Ctrl+K / /) ---------- */
+  var cmdk = null;
+  var cmdkData = null;
+  var cmdkLoading = null;
+
+  function loadCmdkIndex() {
+    if (cmdkData) return Promise.resolve(cmdkData);
+    if (cmdkLoading) return cmdkLoading;
+    cmdkLoading = fetch('notes-index.json', { cache: 'no-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var notes = (data && Array.isArray(data.notes)) ? data.notes : [];
+        var tagCounts = {};
+        var tagNames = {};
+        notes.forEach(function (n) {
+          var seen = {};
+          (n.tags || []).forEach(function (t) {
+            var label = String(t).split('/').pop().trim();
+            var key = label.toLowerCase();
+            if (!label || seen[key]) return;
+            seen[key] = true;
+            tagCounts[key] = (tagCounts[key] || 0) + 1;
+            tagNames[key] = tagNames[key] || label;
+          });
+        });
+        var tags = Object.keys(tagCounts)
+          .sort(function (a, b) { return tagCounts[b] - tagCounts[a] || a.localeCompare(b); })
+          .map(function (k) { return { key: k, label: tagNames[k], count: tagCounts[k] }; });
+        cmdkData = { notes: notes, tags: tags };
+        return cmdkData;
+      })
+      .catch(function (err) {
+        cmdkLoading = null;
+        throw err;
+      });
+    return cmdkLoading;
+  }
+
+  function highlightMatch(text, query) {
+    var safe = esc(text);
+    if (!query) return safe;
+    var escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      return safe.replace(new RegExp('(' + escapedQ + ')', 'ig'), '<mark>$1</mark>');
+    } catch (e) {
+      return safe;
+    }
+  }
+
+  function ensureCmdk() {
+    if (cmdk) return cmdk;
+    var overlay = document.createElement('div');
+    overlay.className = 'cmdk';
+    overlay.hidden = true;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '快捷搜索');
+    overlay.innerHTML =
+      '<div class="cmdk-panel">' +
+        '<div class="cmdk-head">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
+          '<input class="cmdk-input" type="search" placeholder="搜索笔记标题、标签或摘要…" autocomplete="off" spellcheck="false" aria-label="搜索笔记">' +
+          '<kbd class="cmdk-kbd">ESC</kbd>' +
+        '</div>' +
+        '<div class="cmdk-results" role="listbox"></div>' +
+        '<div class="cmdk-foot">' +
+          '<span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>' +
+          '<span><kbd>↵</kbd> 打开</span>' +
+          '<span><kbd>ESC</kbd> 关闭</span>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    var input = overlay.querySelector('.cmdk-input');
+    var results = overlay.querySelector('.cmdk-results');
+    var activeIdx = 0;
+    var items = [];
+    var lastFocus = null;
+
+    function syncActive() {
+      var els = results.querySelectorAll('.cmdk-item');
+      els.forEach(function (el, idx) {
+        var on = idx === activeIdx;
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-selected', String(on));
+        if (on) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function navigateTo(item) {
+      if (!item) return;
+      close();
+      if (curtain) {
+        var b = qs('.curtain b'); if (b) b.textContent = '→';
+        var s = qs('.curtain span'); if (s) s.textContent = item.label.slice(0, 18);
+        curtain.classList.remove('reveal-out');
+        curtain.classList.add('leave');
+        try { sessionStorage.setItem('ziyun-nav', '1'); } catch (err) {}
+        setTimeout(function () { location.href = item.href; }, reduced ? 0 : 480);
+      } else {
+        location.href = item.href;
+      }
+    }
+
+    function render(data, query) {
+      var q = String(query || '').trim().toLowerCase();
+      var matchedTags = data.tags.filter(function (t) {
+        return !q || t.label.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, q ? 4 : 4);
+      var matchedNotes = data.notes.filter(function (n) {
+        if (!q) return true;
+        var tagsStr = (n.tags || []).map(function (t) { return String(t).split('/').pop(); }).join(' ');
+        return [n.title, n.description, tagsStr].join(' ').toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 8);
+
+      items = [];
+      var html = '';
+      if (matchedTags.length) {
+        html += '<div class="cmdk-group">标签</div>';
+        matchedTags.forEach(function (t) {
+          var idx = items.length;
+          items.push({ href: 'notes.html?tag=' + encodeURIComponent(t.label), label: '#' + t.label });
+          html += '<a class="cmdk-item cmdk-tag" role="option" data-idx="' + idx + '" href="notes.html?tag=' + encodeURIComponent(t.label) + '">' +
+            '<span class="cmdk-tag-dot" aria-hidden="true"></span>' +
+            '<span class="cmdk-item-title">#' + highlightMatch(t.label, query.trim()) + '</span>' +
+            '<span class="cmdk-item-meta">' + String(t.count).padStart(2, '0') + ' 篇</span>' +
+          '</a>';
+        });
+      }
+      if (matchedNotes.length) {
+        html += '<div class="cmdk-group">' + (q ? '匹配笔记' : '最新笔记') + '</div>';
+        matchedNotes.forEach(function (n) {
+          var idx = items.length;
+          var href = 'note.html?p=' + encodeURIComponent(n.path);
+          var firstTag = (n.tags && n.tags[0]) ? String(n.tags[0]).split('/').pop() : '';
+          items.push({ href: href, label: n.title });
+          html += '<a class="cmdk-item" role="option" data-idx="' + idx + '" href="' + href + '">' +
+            '<span class="cmdk-item-main">' +
+              '<span class="cmdk-item-title">' + highlightMatch(n.title, query.trim()) + '</span>' +
+              (n.description ? '<span class="cmdk-item-desc">' + highlightMatch(String(n.description).slice(0, 72), query.trim()) + '</span>' : '') +
+            '</span>' +
+            '<span class="cmdk-item-meta">' + esc(firstTag ? firstTag + ' · ' : '') + esc((n.date || '').slice(5).replace('-', '.')) + '</span>' +
+          '</a>';
+        });
+      }
+      if (!items.length) {
+        html = '<div class="cmdk-empty">没有找到与「' + esc(query.trim()) + '」相关的笔记或标签。</div>';
+      }
+      results.innerHTML = html;
+      activeIdx = 0;
+      syncActive();
+    }
+
+    function open() {
+      lastFocus = document.activeElement;
+      overlay.hidden = false;
+      document.documentElement.classList.add('cmdk-open');
+      requestAnimationFrame(function () {
+        overlay.classList.add('open');
+        input.focus();
+        input.select();
+      });
+      if (cmdkData) {
+        render(cmdkData, input.value);
+      } else {
+        results.innerHTML = '<div class="cmdk-empty">正在读取笔记索引…</div>';
+        loadCmdkIndex().then(function (data) {
+          render(data, input.value);
+        }).catch(function () {
+          results.innerHTML = '<div class="cmdk-empty">索引加载失败，请稍后重试。</div>';
+        });
+      }
+    }
+
+    function close() {
+      if (overlay.hidden) return;
+      overlay.classList.remove('open');
+      document.documentElement.classList.remove('cmdk-open');
+      setTimeout(function () { overlay.hidden = true; }, 180);
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) close();
+    });
+    results.addEventListener('pointerover', function (e) {
+      var el = e.target.closest && e.target.closest('.cmdk-item');
+      if (!el) return;
+      activeIdx = Number(el.getAttribute('data-idx')) || 0;
+      syncActive();
+    });
+    results.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('.cmdk-item');
+      if (!el) return;
+      e.preventDefault();
+      navigateTo(items[Number(el.getAttribute('data-idx'))]);
+    });
+    input.addEventListener('input', function () {
+      if (cmdkData) render(cmdkData, input.value);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (items.length) { activeIdx = (activeIdx + 1) % items.length; syncActive(); }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (items.length) { activeIdx = (activeIdx - 1 + items.length) % items.length; syncActive(); }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (items[activeIdx]) navigateTo(items[activeIdx]);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      }
+    });
+
+    cmdk = { open: open, close: close, isOpen: function () { return !overlay.hidden; } };
+    return cmdk;
+  }
+
+  function bindCmdK() {
+    qsa('[data-cmdk-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ensureCmdk().open();
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === 'k') {
+        e.preventDefault();
+        var inst = ensureCmdk();
+        if (inst.isOpen()) inst.close();
+        else inst.open();
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        var tag = document.activeElement && document.activeElement.tagName;
+        var editable = document.activeElement && document.activeElement.isContentEditable;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || editable) return;
+        e.preventDefault();
+        ensureCmdk().open();
+        return;
+      }
+      if (e.key === 'Escape' && cmdk && cmdk.isOpen()) {
+        cmdk.close();
+      }
+    });
+  }
+
   /* ---------- public API ---------- */
   function enhance(scope) {
     splitAll(scope);
@@ -513,11 +783,11 @@
     initScrollWords(scope);
     onScroll();
   }
-  window.ZiyunUI = { enhance: enhance, bindToc: bindToc, countUp: countUp, scramble: scramble, initMarquee: initMarquee };
+  window.ZiyunUI = { enhance: enhance, bindToc: bindToc, countUp: countUp, scramble: scramble, initMarquee: initMarquee, toast: toast };
 
   function start() {
     qsa('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
-    initCursor(); bindMagnetic(); bindPeek(); bindTransitions(); bindMottoParallax();
+    initCursor(); bindMagnetic(); bindPeek(); bindTransitions(); bindMottoParallax(); bindCmdK();
     initMarquee();
     enhance(document);
     enterPage();

@@ -11,7 +11,8 @@
     index: null,
     indexPromise: null,
     keyword: '',
-    tag: ''
+    tag: '',
+    sort: 'newest'
   };
 
   function qs(selector, root) {
@@ -74,7 +75,13 @@
     return state.indexPromise;
   }
 
-  function fetchMarkdown(path) {
+  function fetchMarkdown(path, version) {
+    var cacheKey = 'ziyun-md-v1:' + (version || '') + ':' + path;
+    try {
+      var cached = sessionStorage.getItem(cacheKey);
+      if (cached !== null) return Promise.resolve(cached);
+    } catch (e) {}
+
     function attempt(url) {
       var controller = 'AbortController' in window ? new AbortController() : null;
       var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
@@ -91,6 +98,9 @@
     }
     return attempt(rawUrl(path)).catch(function () {
       return attempt(cdnUrl(path));
+    }).then(function (text) {
+      try { sessionStorage.setItem(cacheKey, text); } catch (e) {}
+      return text;
     });
   }
 
@@ -123,36 +133,135 @@
   }
 
   function transformObsidian(body, note, index) {
-    var lines = String(body || '').split(/\r?\n/).filter(function (line) {
-      return !isTagOnlyLine(line);
-    });
-    var text = lines.join('\n');
+    var lines = String(body || '').split(/\r?\n/);
+    var segments = [];
+    var buf = [];
+    var inFence = false;
+    var fenceChar = '';
+    var fenceLen = 0;
 
-    text = text.replace(/%%[\s\S]*?%%/g, '');
-    text = text.replace(/!\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g, function (_match, target, alias) {
-      var name = String(target).trim();
-      var file = index.assets[String(name.split('/').pop()).toLowerCase()];
-      var label = alias || name.split('/').pop();
-      if (!file) {
-        return '\n\n<span class="missing-asset">原图未随笔记同步：' + escapeHtml(label) + '</span>\n\n';
+    function flushProse() {
+      if (!buf.length) return;
+      segments.push({ code: false, text: buf.join('\n') });
+      buf = [];
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var norm = line.replace(/\u00a0/g, ' ');
+      var fm = norm.match(/^\s{0,3}(`{3,}|~{3,})/);
+      if (!inFence && fm) {
+        flushProse();
+        inFence = true;
+        fenceChar = fm[1].charAt(0);
+        fenceLen = fm[1].length;
+        buf.push(norm);
+        continue;
       }
-      if (!imageExt.test(file)) {
-        return '[' + label + '](' + rawUrl(file) + ')';
+      if (inFence) {
+        buf.push(line);
+        var closeRe = new RegExp('^\\s{0,3}' + fenceChar + '{' + fenceLen + ',}\\s*$');
+        if (closeRe.test(norm)) {
+          segments.push({ code: true, text: buf.join('\n') });
+          buf = [];
+          inFence = false;
+        }
+        continue;
       }
-      return '![' + label.replace(/\]/g, '') + '](' + rawUrl(file) + ')';
+      if (isTagOnlyLine(line)) continue;
+      buf.push(line);
+    }
+    if (inFence && buf.length) {
+      segments.push({ code: true, text: buf.join('\n') });
+    } else {
+      flushProse();
+    }
+
+    var mathTokens = [];
+    function pushMath(tex, display) {
+      var idx = mathTokens.length;
+      mathTokens.push({ tex: tex, display: display });
+      return display ? 'ZIYUNMATHBLOCK' + idx + 'X' : 'ZIYUNMATHINLINE' + idx + 'X';
+    }
+
+    var out = segments.map(function (seg) {
+      if (seg.code) return seg.text;
+      var text = seg.text;
+
+      // Strip Obsidian comments outside code blocks
+      text = text.replace(/%%[\s\S]*?%%/g, '');
+
+      // Protect inline code spans from Obsidian/math transforms
+      var codeSpans = [];
+      text = text.replace(/(`+)([^`\n]+?)\1/g, function (m) {
+        var idx = codeSpans.length;
+        codeSpans.push(m);
+        return 'ZIYUNCODESPAN' + idx + 'X';
+      });
+
+      // Extract display math (supports multiline and blockquote-prefixed blocks)
+      text = text.replace(/(^|\n)([ \t]*>[ \t]*)?\$\$([\s\S]+?)\$\$/g, function (_m, lead, quotePrefix, tex) {
+        var inner = tex;
+        if (quotePrefix) {
+          inner = inner.replace(/\n[ \t]*>[ \t]?/g, '\n');
+        }
+        var token = pushMath(inner, true);
+        if (quotePrefix) return lead + quotePrefix + token;
+        return lead + '\n' + token + '\n';
+      });
+
+      // Extract inline math (avoid escaping \$ and avoid whitespace-padded $)
+      text = text.replace(/(^|[^\\$])\$(?!\s)([^$\n]+?)\$(?!\$)/g, function (m, pre, inner) {
+        if (!inner || inner !== inner.trim()) return m;
+        return pre + pushMath(inner, false);
+      });
+
+      // Obsidian embedded images/files ![[target#sub|alias]]
+      text = text.replace(/!\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g, function (_match, target, alias) {
+        var name = String(target).trim();
+        var baseName = name.split('/').pop();
+        var file = index.assets && index.assets[baseName.toLowerCase()];
+        var rawAlias = alias ? String(alias).trim() : '';
+        var sizeMatch = rawAlias.match(/^(\d+)(?:x\d+)?$/i);
+        var label = sizeMatch ? baseName : (rawAlias || baseName);
+        if (!file) {
+          return '\n\n<span class="missing-asset">原图未随笔记同步：' + escapeHtml(label) + '</span>\n\n';
+        }
+        if (!imageExt.test(file)) {
+          return '[' + label + '](' + rawUrl(file) + ')';
+        }
+        var titleAttr = sizeMatch ? ' "width:' + sizeMatch[1] + '"' : '';
+        return '![' + label.replace(/\]/g, '') + '](' + rawUrl(file) + titleAttr + ')';
+      });
+
+      // Obsidian wikilinks [[target#sub|alias]]
+      text = text.replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g, function (_match, target, alias) {
+        var name = String(target).trim();
+        var label = (alias ? String(alias).trim() : name.split('/').pop().replace(/\.md$/i, ''))
+          .replace(/^==(.+)==$/, '$1')
+          .trim();
+        var found = findNoteByTarget(index, name);
+        if (found) {
+          return '[' + label + '](note.html?p=' + encodeURIComponent(found.path) + ')';
+        }
+        if (/\.pdf$/i.test(name)) {
+          return '<span class="wiki-ref wiki-pdf" title="参考手册引用">PDF · ' + escapeHtml(label) + '</span>';
+        }
+        return '<span class="wiki-ref" title="Obsidian 内部笔记（未公开）">' + escapeHtml(label) + '</span>';
+      });
+
+      // Obsidian highlight syntax ==text==
+      text = text.replace(/==([^\n=](?:[^\n]*?[^\n=])?)==/g, '<mark>$1</mark>');
+
+      // Restore inline code spans
+      text = text.replace(/ZIYUNCODESPAN(\d+)X/g, function (_m, idx) {
+        return codeSpans[Number(idx)];
+      });
+
+      return text;
     });
 
-    text = text.replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g, function (_match, target, alias) {
-      var name = String(target).trim();
-      var label = alias || name.split('/').pop().replace(/\.md$/i, '');
-      var found = findNoteByTarget(index, name);
-      if (found) {
-        return '[' + label + '](note.html?p=' + encodeURIComponent(found.path) + ')';
-      }
-      return label;
-    });
-
-    return text;
+    return { markdown: out.join('\n'), mathTokens: mathTokens };
   }
 
   function sanitize(html) {
@@ -174,14 +283,187 @@
     return rootEl.innerHTML;
   }
 
-  function renderMarkdown(markdown) {
+  function normalizeMath(tex) {
+    return String(tex || '')
+      .replace(/[\u200B\uFEFF]/g, '')
+      .replace(/\u00A0/g, ' ')
+      .replace(/⋅/g, '\\cdot ')
+      .replace(/∫/g, '\\int ')
+      .replace(/−/g, '-')
+      .replace(/×/g, '\\times ')
+      .replace(/÷/g, '\\div ')
+      .replace(/≤/g, '\\le ')
+      .replace(/≥/g, '\\ge ')
+      .replace(/≠/g, '\\ne ')
+      .replace(/±/g, '\\pm ')
+      .replace(/→/g, '\\to ')
+      .replace(/∞/g, '\\infty ')
+      .replace(/≈/g, '\\approx ')
+      .replace(/∑/g, '\\sum ')
+      .replace(/π/g, '\\pi ')
+      .trim();
+  }
+
+  function renderMathTokens(html, mathTokens) {
+    if (!mathTokens || !mathTokens.length) return html;
+    function renderOne(idx) {
+      var tok = mathTokens[Number(idx)];
+      if (!tok) return '';
+      var norm = normalizeMath(tok.tex);
+      if (window.katex && window.katex.renderToString) {
+        try {
+          var rendered = window.katex.renderToString(norm, {
+            displayMode: tok.display,
+            throwOnError: false,
+            strict: 'ignore',
+            trust: false
+          });
+          return tok.display ? '<div class="math-block">' + rendered + '</div>' : rendered;
+        } catch (e) {}
+      }
+      var fallback = '<code>' + escapeHtml(norm) + '</code>';
+      return tok.display ? '<div class="math-block">' + fallback + '</div>' : fallback;
+    }
+    html = html.replace(/<p>\s*ZIYUNMATHBLOCK(\d+)X\s*<\/p>/g, function (_m, idx) {
+      return renderOne(idx);
+    });
+    html = html.replace(/ZIYUNMATHBLOCK(\d+)X/g, function (_m, idx) {
+      return renderOne(idx);
+    });
+    html = html.replace(/ZIYUNMATHINLINE(\d+)X/g, function (_m, idx) {
+      return renderOne(idx);
+    });
+    return html;
+  }
+
+  function renderMarkdown(input) {
+    var markdown = typeof input === 'string' ? input : input.markdown;
+    var mathTokens = typeof input === 'string' ? null : input.mathTokens;
     var html = window.marked.parse(markdown, { gfm: true, breaks: false, headerIds: false, mangle: false });
-    return sanitize(html);
+    return renderMathTokens(sanitize(html), mathTokens);
+  }
+
+  /* ---------- image lightbox ---------- */
+  var lightbox = null;
+  function ensureLightbox() {
+    if (lightbox) return lightbox;
+    var el = document.createElement('div');
+    el.className = 'lightbox';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', '图片预览');
+    el.hidden = true;
+    el.innerHTML = '<button type="button" class="lightbox-close" aria-label="关闭预览">×</button>' +
+      '<div class="lightbox-stage"><img class="lightbox-img" alt=""></div>' +
+      '<p class="lightbox-caption"></p>';
+    document.body.appendChild(el);
+
+    var img = el.querySelector('.lightbox-img');
+    var cap = el.querySelector('.lightbox-caption');
+    var closeBtn = el.querySelector('.lightbox-close');
+    var zoomed = false;
+    var lastFocus = null;
+
+    function setZoom(next) {
+      zoomed = Boolean(next);
+      img.classList.toggle('is-zoomed', zoomed);
+    }
+
+    function close() {
+      el.classList.remove('open');
+      setZoom(false);
+      document.documentElement.classList.remove('lightbox-open');
+      setTimeout(function () { el.hidden = true; }, 220);
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    function open(src, alt, trigger) {
+      lastFocus = trigger || document.activeElement;
+      img.src = src;
+      img.alt = alt || '';
+      cap.textContent = alt || '';
+      cap.hidden = !alt;
+      setZoom(false);
+      el.hidden = false;
+      document.documentElement.classList.add('lightbox-open');
+      requestAnimationFrame(function () {
+        el.classList.add('open');
+        closeBtn.focus();
+      });
+    }
+
+    closeBtn.addEventListener('click', close);
+    el.addEventListener('click', function (e) {
+      if (e.target === el || e.target.classList.contains('lightbox-stage')) close();
+    });
+    img.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setZoom(!zoomed);
+    });
+    el.addEventListener('wheel', function (e) {
+      if (el.hidden) return;
+      if (e.deltaY < -10) { e.preventDefault(); setZoom(true); }
+      else if (e.deltaY > 10 && zoomed) { e.preventDefault(); setZoom(false); }
+    }, { passive: false });
+    document.addEventListener('keydown', function (e) {
+      if (!el.hidden && e.key === 'Escape') close();
+    });
+
+    lightbox = { open: open, close: close };
+    return lightbox;
+  }
+
+  function classifyCallout(rawType) {
+    var t = String(rawType || '').trim().toLowerCase();
+    if (t === 'pdf') return 'pdf';
+    if (t === '示例' || t === 'example') return 'example';
+    if (t === 'tip' || t === 'hint' || t === 'success' || t === 'check' || t === 'done') return 'tip';
+    if (t === 'warning' || t === 'warn' || t === 'caution' || t === 'attention' || t === 'danger' || t === 'error' || t === 'failure' || t === 'fail' || t === 'bug') return 'warning';
+    return 'info';
+  }
+
+  function formatLangLabel(raw) {
+    var key = String(raw || '').trim().toLowerCase();
+    if (!key) return '';
+    var map = {
+      js: 'JS',
+      javascript: 'JS',
+      ts: 'TS',
+      typescript: 'TS',
+      c: 'C',
+      cpp: 'C++',
+      'c++': 'C++',
+      h: 'C/H',
+      sh: 'BASH',
+      shell: 'BASH',
+      bash: 'BASH',
+      zsh: 'ZSH',
+      mk: 'MAKEFILE',
+      makefile: 'MAKEFILE',
+      py: 'PYTHON',
+      python: 'PYTHON',
+      armasm: 'ARMASM',
+      arm: 'ARMASM',
+      x86asm: 'X86ASM',
+      asm: 'ASM',
+      nix: 'NIX',
+      md: 'MARKDOWN',
+      txt: 'TEXT',
+      text: 'TEXT',
+      plaintext: 'TEXT'
+    };
+    return map[key] || key.toUpperCase();
   }
 
   function postProcess(rootEl, note, index) {
     rootEl.querySelectorAll('img').forEach(function (img) {
       img.loading = 'lazy';
+      var t = img.getAttribute('title') || '';
+      var wm = t.match(/^width:(\d+)$/);
+      if (wm) {
+        img.style.maxWidth = wm[1] + 'px';
+        img.removeAttribute('title');
+      }
       var original = img.getAttribute('src') || '';
       if (original.indexOf(RAW_BASE) === 0) {
         var path = decodeURIComponent(original.slice(RAW_BASE.length).replace(/\+/g, '%20'));
@@ -198,21 +480,82 @@
           }
         });
       }
+      img.classList.add('zoomable');
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', '点击放大查看图片');
+      img.addEventListener('click', function () {
+        ensureLightbox().open(img.currentSrc || img.src, img.getAttribute('alt') || '', img);
+      });
+      img.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          ensureLightbox().open(img.currentSrc || img.src, img.getAttribute('alt') || '', img);
+        }
+      });
     });
 
     rootEl.querySelectorAll('blockquote').forEach(function (quote) {
       var first = quote.querySelector('p');
       if (!first) return;
-      var match = first.textContent.match(/^\[!([A-Za-z]+)\][+-]?\s*(.*)$/);
+      var rawHtml = first.innerHTML;
+      var brMatch = rawHtml.match(/\r?\n|<br\s*\/?>/i);
+      var line1 = brMatch ? rawHtml.slice(0, brMatch.index) : rawHtml;
+      var restHtml = brMatch ? rawHtml.slice(brMatch.index + brMatch[0].length) : '';
+      var match = line1.match(/^\s*\[!([^\|\]]+?)(?:\|([^\]]+))?\]([+-])?\s*([\s\S]*)$/);
       if (!match) return;
-      var type = match[1].toLowerCase();
-      var title = match[2].trim();
-      quote.classList.add('callout', 'callout-' + type);
-      first.textContent = '';
+
+      var rawType = match[1].trim();
+      var fold = match[3] || '';
+      var titleHtml = (match[4] || '').trim();
+      var kind = classifyCallout(rawType);
+      quote.classList.add('callout', 'callout-' + kind);
+
+      var head = document.createElement('div');
+      head.className = 'callout-head';
       var strong = document.createElement('strong');
       strong.className = 'callout-title';
-      strong.textContent = title || type.charAt(0).toUpperCase() + type.slice(1);
-      first.appendChild(strong);
+      if (titleHtml) strong.innerHTML = titleHtml;
+      else strong.textContent = rawType.charAt(0).toUpperCase() + rawType.slice(1);
+      head.appendChild(strong);
+
+      if (restHtml.trim()) {
+        first.innerHTML = restHtml.trim();
+        quote.insertBefore(head, first);
+      } else {
+        quote.replaceChild(head, first);
+      }
+
+      if (fold === '-' || fold === '+') {
+        var bodyWrap = document.createElement('div');
+        bodyWrap.className = 'callout-body';
+        var node = head.nextSibling;
+        while (node) {
+          var next = node.nextSibling;
+          bodyWrap.appendChild(node);
+          node = next;
+        }
+        quote.appendChild(bodyWrap);
+        quote.classList.add('callout-foldable');
+        var collapsed = fold === '-';
+        quote.classList.toggle('is-collapsed', collapsed);
+        var chev = document.createElement('span');
+        chev.className = 'callout-chevron';
+        chev.setAttribute('aria-hidden', 'true');
+        chev.textContent = '▾';
+        head.appendChild(chev);
+        head.setAttribute('role', 'button');
+        head.setAttribute('tabindex', '0');
+        head.setAttribute('aria-expanded', String(!collapsed));
+        var toggleFold = function () {
+          var nowCollapsed = quote.classList.toggle('is-collapsed');
+          head.setAttribute('aria-expanded', String(!nowCollapsed));
+        };
+        head.addEventListener('click', toggleFold);
+        head.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFold(); }
+        });
+      }
     });
 
     rootEl.querySelectorAll('a[href]').forEach(function (link) {
@@ -234,28 +577,82 @@
       heading.id = 'h-' + (i + 1);
     });
 
-    if (window.hljs) {
-      rootEl.querySelectorAll('pre code').forEach(function (block) {
+    rootEl.querySelectorAll('pre code').forEach(function (block) {
+      var pre = block.parentElement;
+      var clsMatch = (block.className || '').match(/language-([A-Za-z0-9_+-]+)/);
+      var lang = clsMatch ? clsMatch[1] : '';
+      if (window.hljs) {
         try { window.hljs.highlightElement(block); } catch (e) {}
-      });
-    }
+        if (!lang && block.result && block.result.language) lang = block.result.language;
+      }
+      var label = formatLangLabel(lang);
+      if (pre && label) pre.setAttribute('data-lang', label);
+    });
   }
 
   function buildToc(rootEl, tocList) {
     if (!tocList) return;
-    var headings = rootEl.querySelectorAll('h2, h3');
+    var headings = Array.prototype.slice.call(rootEl.querySelectorAll('h1, h2, h3'));
     tocList.innerHTML = '';
+    var hasH1 = headings.some(function (h) { return h.tagName === 'H1'; });
+    var minLevel = hasH1 ? 1 : 2;
+    var aside = tocList.closest('.article-aside');
+    var toggleBtn = qs('#toc-toggle');
+
     headings.forEach(function (heading) {
+      var level = Number(heading.tagName.slice(1));
       var li = document.createElement('li');
-      if (heading.tagName === 'H3') li.className = 'toc-sub';
+      if (level === minLevel + 1) li.className = 'toc-sub';
+      else if (level >= minLevel + 2) li.className = 'toc-sub-2';
       var a = document.createElement('a');
       a.href = '#' + heading.id;
-      a.textContent = heading.textContent;
+      a.textContent = heading.textContent.trim();
+      a.addEventListener('click', function () {
+        if (aside && window.innerWidth <= 1000) {
+          aside.classList.remove('toc-open');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
       li.appendChild(a);
       tocList.appendChild(li);
     });
-    var aside = tocList.closest('.article-aside');
-    if (!headings.length && aside) aside.style.display = 'none';
+
+    if (!headings.length && aside) {
+      aside.style.display = 'none';
+      return;
+    }
+    if (toggleBtn && aside && !toggleBtn.hasAttribute('data-bound')) {
+      toggleBtn.setAttribute('data-bound', '1');
+      toggleBtn.addEventListener('click', function () {
+        var open = aside.classList.toggle('toc-open');
+        toggleBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
+  }
+
+  function addHeadingAnchors(rootEl) {
+    rootEl.querySelectorAll('h1, h2, h3').forEach(function (heading) {
+      if (!heading.id || heading.querySelector('.heading-anchor')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'heading-anchor';
+      btn.setAttribute('aria-label', '复制章节链接');
+      btn.textContent = '#';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var url = location.origin + location.pathname + location.search + '#' + heading.id;
+        try { history.replaceState(null, '', '#' + heading.id); } catch (err) {}
+        var notify = function () {
+          if (window.ZiyunUI && window.ZiyunUI.toast) window.ZiyunUI.toast('已复制章节链接');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(notify).catch(notify);
+        } else {
+          notify();
+        }
+      });
+      heading.appendChild(btn);
+    });
   }
 
   function tagLabel(tag) {
@@ -930,6 +1327,20 @@
         });
       }
 
+      var sortBtns = Array.prototype.slice.call(document.querySelectorAll('.sort-btn[data-sort]'));
+      sortBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-sort') || 'newest';
+          state.sort = mode;
+          sortBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          renderList();
+        });
+      });
+
       function renderList() {
         var filtered = notes.filter(function (note) {
           var labels = uniqueTags(note).map(function (t) { return t.toLowerCase(); });
@@ -938,6 +1349,13 @@
           var haystack = [note.title, note.description, labels.join(' ')].join(' ').toLowerCase();
           return haystack.indexOf(state.keyword) !== -1;
         });
+        if (state.sort === 'oldest') {
+          filtered = filtered.slice().reverse();
+        } else if (state.sort === 'shortest') {
+          filtered = filtered.slice().sort(function (a, b) {
+            return (a.readingMinutes || 1) - (b.readingMinutes || 1) || (a.date < b.date ? 1 : -1);
+          });
+        }
         if (countEl) countEl.textContent = String(filtered.length);
         if (!filtered.length) {
           list.innerHTML = '<div class="empty-box">没有匹配的笔记，换个关键词或标签试试。</div>';
@@ -946,13 +1364,18 @@
         var html = '';
         var year = null;
         filtered.forEach(function (note, i) {
-          var y = String(note.date || '').slice(0, 4) || '----';
-          if (y !== year) {
-            year = y;
-            var n = filtered.filter(function (x) { return String(x.date || '').slice(0, 4) === y; }).length;
-            html += '<div class="year-sep"><b>' + escapeHtml(y) + '</b><span class="label"><b>' + n + '</b> NOTES</span></div>';
+          if (state.sort !== 'shortest') {
+            var y = String(note.date || '').slice(0, 4) || '----';
+            if (y !== year) {
+              year = y;
+              var n = filtered.filter(function (x) { return String(x.date || '').slice(0, 4) === y; }).length;
+              html += '<div class="year-sep"><b>' + escapeHtml(y) + '</b><span class="label"><b>' + n + '</b> NOTES</span></div>';
+            }
           }
-          html += rowMarkup(note, String(notes.indexOf(note) === -1 ? i + 1 : notes.length - notes.indexOf(note)).padStart(2, '0'), Math.min(i, 8) * 45, rendered);
+          var ord = state.sort === 'shortest'
+            ? String(i + 1).padStart(2, '0')
+            : String(notes.indexOf(note) === -1 ? i + 1 : notes.length - notes.indexOf(note)).padStart(2, '0');
+          html += rowMarkup(note, ord, Math.min(i, 8) * 45, rendered);
         });
         list.innerHTML = html;
         rendered = true;
@@ -998,7 +1421,7 @@
       var tagsEl = qs('#note-tags');
       if (tagsEl) {
         tagsEl.innerHTML = uniqueTags(note).map(function (tag) {
-          return '<span class="tag">' + escapeHtml(tag) + '</span>';
+          return '<a class="tag" href="notes.html?tag=' + encodeURIComponent(tag) + '" data-title="' + escapeHtml(tag) + '">#' + escapeHtml(tag) + '</a>';
         }).join('') + '<span class="tag warm">Obsidian 同步</span>';
       }
       var dateEl = qs('#note-date');
@@ -1019,13 +1442,14 @@
       }
 
       content.innerHTML = '<div class="loading-line">正在读取笔记正文…</div>';
-      return fetchMarkdown(note.path).then(function (markdown) {
+      return fetchMarkdown(note.path, index.generatedAt).then(function (markdown) {
         var parsed = splitFrontmatter(markdown);
         var prepared = transformObsidian(parsed.body, note, index);
         content.innerHTML = renderMarkdown(prepared);
         content.classList.add('note-enter');
         postProcess(content, note, index);
         buildToc(content, qs('#note-toc'));
+        addHeadingAnchors(content);
         renderNeighbor(note, index);
         if (window.ZiyunUI) window.ZiyunUI.enhance(content);
       });
@@ -1037,19 +1461,28 @@
     });
   }
 
+  function neighborCardMarkup(item, dir) {
+    var isPrev = dir === 'prev';
+    if (!item) {
+      return '<a class="next-post neighbor-card ' + (isPrev ? 'is-prev' : 'is-next') + '" href="notes.html" data-cursor="LIST">' +
+        '<div><span>回到列表</span><strong>浏览全部笔记</strong></div>' +
+        '<span class="arrow" aria-hidden="true">' + (isPrev ? '←' : '↗') + '</span>' +
+      '</a>';
+    }
+    return '<a class="next-post neighbor-card ' + (isPrev ? 'is-prev' : 'is-next') + '" href="' + noteHref(item) + '" data-cursor="' + (isPrev ? 'PREV' : 'NEXT') + '" data-title="' + escapeHtml(item.title) + '">' +
+      '<div><span>' + (isPrev ? '← 上一篇' : '下一篇 →') + '</span><strong>' + escapeHtml(item.title) + '</strong></div>' +
+      '<span class="arrow" aria-hidden="true">' + (isPrev ? '↙' : '↗') + '</span>' +
+    '</a>';
+  }
+
   function renderNeighbor(note, index) {
-    var slot = qs('#next-post');
+    var slot = qs('#post-neighbors');
     if (!slot) return;
     var notes = index.notes || [];
     var pos = notes.findIndex(function (n) { return n.path === note.path; });
-    var neighbor = pos >= 0 ? notes[pos + 1] : null;
-    if (!neighbor) {
-      slot.href = 'notes.html';
-      slot.innerHTML = '<div><span>回到列表</span><strong>浏览全部笔记</strong></div><span class="arrow">↗</span>';
-      return;
-    }
-    slot.href = 'note.html?p=' + encodeURIComponent(neighbor.path);
-    slot.innerHTML = '<div><span>下一篇</span><strong>' + escapeHtml(neighbor.title) + '</strong></div><span class="arrow">↗</span>';
+    var prev = pos > 0 ? notes[pos - 1] : null;
+    var next = pos >= 0 && pos < notes.length - 1 ? notes[pos + 1] : null;
+    slot.innerHTML = neighborCardMarkup(prev, 'prev') + neighborCardMarkup(next, 'next');
   }
 
   function init() {
